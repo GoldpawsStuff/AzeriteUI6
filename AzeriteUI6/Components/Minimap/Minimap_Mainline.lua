@@ -137,6 +137,30 @@ local Minimap_OnMouseUp = function(self, button)
 	end
 end
 
+-- Force MinimapContainer back to the "header off" layout.
+-- Death (and the subsequent ghost / release path) can re-apply EditMode settings
+-- or call SetHeaderUnderneath after our initial hook, shifting the map down inside the cluster.
+local Minimap_ForceUpdateLayout = function()
+	if (not MinimapCluster or not MinimapCluster.MinimapContainer) then return end
+
+	MinimapCluster:SetHeaderUnderneath(false)
+
+	-- Re-anchor the container itself so it cannot stay in the "underneath" position
+	MinimapCluster.MinimapContainer:ClearAllPoints()
+	MinimapCluster.MinimapContainer:SetPoint("TOP", MinimapCluster, "TOP", 10, -30)
+end
+
+-- Queue the update above.
+MinimapModule.QueueMinimapLayoutUpdate = function(self, event)
+	if (event == "PLAYER_DEAD" or event == "PLAYER_ALIVE" or event == "PLAYER_UNGHOST") then
+		-- Death path can fire more than once; one short extra delay is enough
+		Minimap_ForceUpdateLayout()
+		C_Timer.After(.25, Minimap_ForceUpdateLayout)
+	else
+		C_Timer.After(.1, Minimap_ForceUpdateLayout)
+	end
+end
+
 MinimapModule.StyleQueueButton = function(self)
 	local button = QueueStatusButton or LFGMinimapFrame or QueueStatusMinimapButton
 	if (not button) then return end
@@ -299,7 +323,24 @@ MinimapModule.StyleMinimap = function(self)
 	-- add the tracking menu on middle-click
 	-- *does this taint? seems dodgy
 	Minimap:HookScript("OnMouseUp", Minimap_OnMouseUp)
-	
+
+	Minimap_ForceUpdateLayout()
+
+	-- Re-apply after Blizzard itself changes the header setting.
+	if (MinimapCluster and MinimapCluster.SetHeaderUnderneath) then
+		self:SecureHook(MinimapCluster, "SetHeaderUnderneath", function()
+			C_Timer.After(0, Minimap_ForceUpdateLayout)
+		end)
+	end
+
+	-- Re-apply on the events that are known to re-layout the cluster.
+	self:RegisterEvent("PLAYER_DEAD", "QueueMinimapLayoutUpdate")
+	self:RegisterEvent("PLAYER_ALIVE", "QueueMinimapLayoutUpdate")
+	self:RegisterEvent("PLAYER_UNGHOST", "QueueMinimapLayoutUpdate")
+	self:RegisterEvent("PLAYER_ENTERING_WORLD", "QueueMinimapLayoutUpdate")
+	self:RegisterEvent("ZONE_CHANGED_NEW_AREA", "QueueMinimapLayoutUpdate")
+	self:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED", "QueueMinimapLayoutUpdate")
+
 	-- XP bar
 	------------------------------------------
 	-- badge showing xp percent with hover functionality to show bars
@@ -384,7 +425,7 @@ MinimapModule.StyleMinimap = function(self)
 	ringValue:SetJustifyH("CENTER")
 	ringValue:SetJustifyV("MIDDLE")
 	ringValue:SetTextColor(oUF.colors.ui:GetRGB())
-	
+
 	-- xp description text
 	local ringDescription = ring:CreateFontString(nil, "OVERLAY", nil, 1)
 	ringDescription:SetFontObject(GetFont(12, true))
