@@ -52,6 +52,33 @@ local ForceMinimapSize = function()
 	MinimapCluster:SetSize(230, 216)
 end
 
+-- Current interface style. Falls back to Mkb when the API is missing.
+local GetCurrentInterfaceStyle = function()
+	if (InputUtil and InputUtil.GetCurrentInterfaceStyle) then
+		return InputUtil.GetCurrentInterfaceStyle()
+	end
+	return Enum.InputDeviceInterfaceType and Enum.InputDeviceInterfaceType.Mkb
+end
+
+-- Returns the full layout index (presets + custom index) for a layout name,
+-- or nil if it is not present in the given layouts table.
+local GetFullIndexForName = function(layouts, layoutName)
+	if (not layouts) then return end
+
+	local customIndex
+	for i, layout in ipairs(layouts) do
+		if (layout.layoutName == layoutName) then
+			customIndex = i
+			break
+		end
+	end
+	if (not customIndex) then return end
+
+	local presets = EditModePresetLayoutManager and EditModePresetLayoutManager.GetCopyOfPresetLayouts and EditModePresetLayoutManager:GetCopyOfPresetLayouts()
+	local presetCount = (presets and #presets) or (Enum.EditModePresetLayoutsMeta and Enum.EditModePresetLayoutsMeta.NumValues) or 2
+	return presetCount + customIndex
+end
+
 EditModePreset.GetSystem = function(self, systems, systemID, systemIndex)
 	for _, sys in ipairs(systems) do
 		if (sys.system == systemID) then
@@ -201,33 +228,6 @@ EditModePreset.ApplySystemSettings = function(self, target)
 		--self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.DebuffIconSize, 100)
 	end
 
-end
-
--- Returns the full layout index (presets + custom index) for a layout name,
--- or nil if it is not present in the given layouts table.
-local function GetFullIndexForName(layouts, layoutName)
-	if (not layouts) then return end
-
-	local customIndex
-	for i, layout in ipairs(layouts) do
-		if (layout.layoutName == layoutName) then
-			customIndex = i
-			break
-		end
-	end
-	if (not customIndex) then return end
-
-	local presets = EditModePresetLayoutManager and EditModePresetLayoutManager.GetCopyOfPresetLayouts and EditModePresetLayoutManager:GetCopyOfPresetLayouts()
-	local presetCount = (presets and #presets) or (Enum.EditModePresetLayoutsMeta and Enum.EditModePresetLayoutsMeta.NumValues) or 2
-	return presetCount + customIndex
-end
-
--- Current interface style. Falls back to Mkb when the API is missing.
-local function GetCurrentInterfaceStyle()
-	if (InputUtil and InputUtil.GetCurrentInterfaceStyle) then
-		return InputUtil.GetCurrentInterfaceStyle()
-	end
-	return Enum.InputDeviceInterfaceType and Enum.InputDeviceInterfaceType.Mkb
 end
 
 EditModePreset.CreateOrUpdateLayout = function(self, forced)
