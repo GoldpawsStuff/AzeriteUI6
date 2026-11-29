@@ -44,6 +44,9 @@ local GetMedia = ns.GetMedia
 local UIHider = CreateFrame("Frame"); UIHider:Hide()
 local TabFont = GetFont(12, true, "Chat")
 
+local messageHistory = setmetatable({}, { __mode = "k" }) -- frame -> { timestamps }
+local lastScrollOffset = setmetatable({}, { __mode = "k" })
+
 -- Global buttons not unique to any frame
 local GLOBAL_BUTTONS = {
 	"ChatFrameMenuButton",
@@ -82,10 +85,6 @@ local TEXTURES = {
 		"ActiveLeft", "ActiveMiddle", "ActiveRight" -- 10.0
 	}
 }
-
--- Frame Metamethods
-local setAlpha = getmetatable(CreateFrame("Frame")).__index.SetAlpha
-local getAlpha = getmetatable(CreateFrame("Frame")).__index.GetAlpha
 
 -- Local element cache for lookups without member properties
 local Elements = setmetatable({}, { __index = function(t,k) rawset(t,k,{}) return rawget(t,k) end })
@@ -301,9 +300,7 @@ ChatFrames.StyleFrame = function(self, frame)
 	end
 
 	local tab = ChatFrame.GetTab(frame)
-	--local fontObject = GetFont(12, true, "Chat") -- 15
-
-	tab:SetNormalFontObject(TabFont--[[fontObject--]])
+	tab:SetNormalFontObject(TabFont)
 
 	for tex in ChatFrame.GetTabTextures(frame) do
 		tex:SetTexture(nil)
@@ -313,7 +310,7 @@ ChatFrames.StyleFrame = function(self, frame)
 	local tabText = ChatFrame.GetTabText(frame)
 	tabText:Hide()
 	tabText:SetAlpha(.5)
-	tabText:SetFontObject(TabFont--[[fontObject--]])
+	tabText:SetFontObject(TabFont)
 
 	local tabIcon = ChatFrame.GetTabIcon(frame)
 	if (tabIcon) then
@@ -336,9 +333,7 @@ ChatFrames.StyleFrame = function(self, frame)
 	editBox:SetPoint("RIGHT", frame, "RIGHT", 15, 0)
 	editBox:SetPoint("TOP", frame, "BOTTOM", 0, -1)
 
-	self:UpdateChatFont(frame)
 	self:UpdateChatFading(frame)
-	self:SecureHook(frame, "SetFont", "UpdateChatFont")
 
 	frame.isSkinned = true
 end
@@ -358,23 +353,20 @@ ChatFrames.UpdateTabAlpha = function(self, frame)
 	end
 end
 
--- Doesn't really work anymore?
 ChatFrames.UpdateChatFading = function(self, frame)
 	if (not frame) then return end
 
-	frame:SetFading(self.db.profile.fadeOnInActivity)
-	frame:SetFadeDuration(self.db.profile.timeFading)
-	frame:SetTimeVisible(self.db.profile.timeVisible)
-end
-
-ChatFrames.UpdateChatFont = function(self, frame)
-	if (not frame) then return end
-	local font,_,style = GetFont(14,true,"Chat"):GetFont()
-	local currentFont, currentSize, currentStyle = frame:GetFont()
-	if (font == currentFont and style == currentStyle) then
-		return
+	-- Forever / Retail: old SetTimeVisible / SetFadeDuration are ignored.
+	-- SetFading(false) is the only reliable way to stop the native system.
+	-- We won't be doing that right now.
+	if (ns.WoWMainline or ns.WoWCamelot) then
+		frame:SetFading(true)
+	else
+		-- Classic still respects the old API
+		frame:SetFading(self.db.profile.fadeOnInactivity)
+		frame:SetFadeDuration(self.db.profile.timeFading)
+		frame:SetTimeVisible(self.db.profile.timeVisible)
 	end
-	--frame:SetFont(font, currentSize, style)
 end
 
 ChatFrames.UpdateDockedChatTabs = function(self)
@@ -494,7 +486,7 @@ ChatFrames.UpdateButtons = function(self, event, ...)
 						if (down) then down:SetAlpha(0) end
 						if (bottom) then bottom:SetAlpha(0) end
 						if (scrollBar) then scrollBar:SetAlpha(0) end
-	
+
 						tabText:Hide()
 					end
 
@@ -559,6 +551,13 @@ ChatFrames.OnEvent = function(self, event, ...)
 				self:StyleFrame(frame)
 			end
 
+			for _,frameName in pairs(_G.CHAT_FRAMES) do
+				local frame = _G[frameName]
+				if (frame) then
+					self:UpdateChatFading(frame)
+				end
+			end
+
 			self:UpdateButtons(event, ...)
 
 			self:SecureHook("FCF_OpenTemporaryWindow", "StyleTempFrame")
@@ -593,7 +592,7 @@ ChatFrames.OnEvent = function(self, event, ...)
 end
 
 ChatFrames.HasConflicts = function(self)
-	for _,addon in next,{ "Prat-3.0", "ls_Glass" } do 
+	for _,addon in next,{ "Prat-3.0", "ls_Glass" } do
 		if (C_AddOns.GetAddOnEnableState(addon, UnitGUID("player")) == Enum.AddOnEnableState.All) then
 			return true
 		end
@@ -603,12 +602,6 @@ end
 -- This is called by the options menu on settings changes,
 -- and by the modules themselves on enabling.
 ChatFrames.UpdateSettings = function(self)
-	for _,frameName in pairs(_G.CHAT_FRAMES) do
-		local frame = _G[frameName]
-		if (frame) then
-			self:UpdateChatFading(frame)
-		end
-	end
 end
 
 -- This is called by the addon on full profile changes,

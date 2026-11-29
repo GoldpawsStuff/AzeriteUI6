@@ -23,7 +23,7 @@
 	SOFTWARE.
 
 --]]
-local addonName, ns = ...
+local _, ns = ...
 
 local L = LibStub("AceLocale-3.0"):GetLocale((...))
 local LAYOUT_NAME = L["Azerite UI Default"]
@@ -175,6 +175,31 @@ EditModePreset.ApplySystemSettings = function(self, target)
 	-- Optional common settings:
 	-- self:SetSystemSetting(boss, Enum.EditModeUnitFrameSetting.UseLargerFrame, 0)
 	-- self:SetSystemSetting(boss, Enum.EditModeUnitFrameSetting.CastBarOnSide, 1)
+
+	-- Raid Frames
+	local raid = self:GetSystem(target.systems, Enum.EditModeSystem.UnitFrame, Enum.EditModeUnitFrameSystemIndices.Raid)
+	if (raid) then
+		self:SetSystemAnchor(raid, "TOPLEFT", "TOPLEFT", 0, 0, "CompactRaidFrameManager")
+
+		-- Size & layout
+		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.ViewRaidSize, 2)			-- 40
+		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.FrameWidth, 0)			-- Narrow (0–72)
+		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.FrameHeight, 0)			-- Short (0–36)
+		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.RaidGroupDisplayType, 3)	-- Combine Groups (Horizontal)
+		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.SortPlayersBy, 0)			-- Role
+		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.RowSize, 5)				-- 5
+		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.FrameSize, 0)				-- 100% (Smallest)
+		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.DisplayBorder, 0)
+
+		-- Appearance
+		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.AuraOrganizationType, 0)	-- Legacy
+		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.Opacity, 100)
+		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.BigDefensiveIconSize, 75)
+
+		-- These are wrong, leaving them out for now.
+		--self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.BuffIconSize, 100)
+		--self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.DebuffIconSize, 100)
+	end
 
 end
 

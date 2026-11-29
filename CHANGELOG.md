@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased] 2026-11-29
+### Changed
+- Added a minimal raid frame setup to our EditMode preset. The goal was as small frames as possible, and less horizontally intruding. 
+
 ## [1.0.47-Release] 2026-11-29
 ### Fixed
 - Tooltip name- and healthbar coloring work better in Battlegrounds now. 
