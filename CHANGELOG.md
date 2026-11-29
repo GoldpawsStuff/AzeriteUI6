@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.0.47-Release] 2026-11-29
+### Fixed
+- Tooltip name- and healthbar coloring work better in Battlegrounds now. 
+
 ## [1.0.46-Release] 2026-11-28
 ### Added
 - Added a vehicle exit / dismount / taxi stop button to the Minimap. 
