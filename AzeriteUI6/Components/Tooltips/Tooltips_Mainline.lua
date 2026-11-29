@@ -69,7 +69,7 @@ end
 
 local ColorTooltipHealthBar = function(tooltip)
 	local _, unit = tooltip:GetUnit()
-	if (not unit or (issecretvalue and issecretvalue(unit))) then
+	if (not unit or (issecretvalue(unit))) then
 		return
 	end
 
@@ -89,8 +89,8 @@ local ColorTooltipHealthBar = function(tooltip)
 		-- NPCs: copy the color Blizzard already applied to the name
 		local nameText = _G[tooltip:GetName().."TextLeft1"]
 		if (nameText) then
-			local nr, ng, nb = nameText:GetTextColor()
-			if (nr and not (issecretvalue and issecretvalue(nr))) then
+			local nr, ng, nb = nameText:GetTextColor() -- doesn't really work if the color is encoded in the string
+			if (nr and not (issecretvalue(nr))) then
 				r, g, b = nr, ng, nb
 			end
 		end
