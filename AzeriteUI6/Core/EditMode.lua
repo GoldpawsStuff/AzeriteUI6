@@ -179,7 +179,7 @@ EditModePreset.ApplySystemSettings = function(self, target)
 	-- Raid Frames
 	local raid = self:GetSystem(target.systems, Enum.EditModeSystem.UnitFrame, Enum.EditModeUnitFrameSystemIndices.Raid)
 	if (raid) then
-		self:SetSystemAnchor(raid, "TOPLEFT", "TOPLEFT", 0, 0, "CompactRaidFrameManager")
+		self:SetSystemAnchor(raid, "TOPLEFT", "TOPRIGHT", 0, -5, "CompactRaidFrameManager")
 
 		-- Size & layout
 		self:SetSystemSetting(raid, Enum.EditModeUnitFrameSetting.ViewRaidSize, 2)			-- 40
