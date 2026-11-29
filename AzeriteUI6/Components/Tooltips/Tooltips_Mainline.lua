@@ -68,8 +68,20 @@ local GetUnitNameColor = function(unit)
 end
 
 local ColorTooltipHealthBar = function(tooltip)
+	-- Leave Blizzard compact frame tooltips alone in BGs
+	local inBattleground = Tooltips.inBattleground
+	if (inBattleground) then
+		local owner = tooltip:GetOwner()
+		if (owner and owner.IsCompactUnitFrame) then --  or owner.unit -- not needed to check for?
+			GameTooltipStatusBar:SetStatusBarColor(0, 1, 0) -- reset healthbar color
+			return
+		end
+	end
+
+	-- This fires for hostile players and NPCs in Battlegrounds.
 	local _, unit = tooltip:GetUnit()
-	if (not unit or (issecretvalue(unit))) then
+	if (not unit or issecretvalue(unit)) then
+		GameTooltipStatusBar:SetStatusBarColor(0, 1, 0) -- reset healthbar color
 		return
 	end
 
@@ -190,6 +202,13 @@ Tooltips.StyleGameTooltip = function(self)
 	end
 end
 
+Tooltips.OnEvent = function(self, event, ...)
+	if (event == "PLAYER_ENTERING_WORLD") then
+		local _, instanceType = IsInInstance()
+		self.inBattleground = (instanceType == "pvp") or (C_PvP.IsBattleground()) or nil
+	end
+end
+
 -- This is called by the options menu on settings changes,
 -- and by the modules themselves on enabling.
 Tooltips.UpdateSettings = function(self)
@@ -209,5 +228,6 @@ Tooltips.OnInitialize = function(self)
 end
 
 Tooltips.OnEnable = function(self)
+	self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnEvent")
 	self:StyleGameTooltip()
 end
