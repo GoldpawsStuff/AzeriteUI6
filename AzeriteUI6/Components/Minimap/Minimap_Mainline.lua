@@ -894,7 +894,7 @@ end
 
 MinimapModule.OnEvent = function(self, event, ...)
 	if (event == "EDIT_MODE_LAYOUTS_UPDATED") then
-		self:QueueMinimapLayoutUpdate()
+		self:QueueMinimapLayoutUpdate(event, ...)
 
 	elseif (event == "ENABLE_XP_GAIN") then
 		self:UpdateXP(event, ...)
@@ -915,13 +915,13 @@ MinimapModule.OnEvent = function(self, event, ...)
 		self:UpdateReputation(event, ...)
 
 	elseif (event == "PLAYER_ALIVE") then
-		self:QueueMinimapLayoutUpdate()
+		self:QueueMinimapLayoutUpdate(event, ...)
 
 	elseif (event == "PLAYER_DEAD") then
-		self:QueueMinimapLayoutUpdate()
+		self:QueueMinimapLayoutUpdate(event, ...)
 
 	elseif (event == "PLAYER_ENTERING_WORLD") then
-		self:QueueMinimapLayoutUpdate()
+		self:QueueMinimapLayoutUpdate(event, ...)
 		self:UpdateXP(event, ...)
 		self:UpdateReputation(event, ...)
 
@@ -932,7 +932,7 @@ MinimapModule.OnEvent = function(self, event, ...)
 		self:StyleQueueButton()
 
 	elseif (event == "PLAYER_UNGHOST") then
-		self:QueueMinimapLayoutUpdate()
+		self:QueueMinimapLayoutUpdate(event, ...)
 
 	elseif (event == "PLAYER_XP_UPDATE") then
 		self:UpdateXP(event, ...)
@@ -948,7 +948,7 @@ MinimapModule.OnEvent = function(self, event, ...)
 		self:UpdateReputation(event, ...)
 
 	elseif (event == "ZONE_CHANGED_NEW_AREA") then
-		self:QueueMinimapLayoutUpdate()
+		self:QueueMinimapLayoutUpdate(event, ...)
 	end
 end
 
