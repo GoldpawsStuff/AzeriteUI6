@@ -47,7 +47,274 @@ local safecall = function(obj, method, ...)
     end
 end
 
-local Badge_FadeIn = function(self) 
+local GetTooltipStatusBar = function()
+	if (not AzeriteUI6_CustomTooltipBar) then
+
+		local statusbar = CreateFrame("StatusBar", "AzeriteUI6_CustomTooltipBar", GameTooltip)
+		statusbar:SetHeight(2)
+		statusbar:SetPoint("BOTTOMLEFT", GameTooltip, "BOTTOMLEFT", 6, 5)
+		statusbar:SetPoint("BOTTOMRIGHT", GameTooltip, "BOTTOMRIGHT", -6, 5)
+		statusbar:SetStatusBarTexture([[Interface\TargetingFrame\UI-StatusBar]])
+		statusbar:SetMinMaxValues(0, 1)
+		statusbar:SetValue(0)
+		statusbar:Hide()
+
+		local bg = statusbar:CreateTexture(nil, "BACKGROUND")
+		bg:SetAllPoints()
+		bg:SetColorTexture(0, 0, 0, .5)
+
+		hooksecurefunc(GameTooltipStatusBar, "Show", function() statusbar:Hide() end)
+		hooksecurefunc(GameTooltipStatusBar, "Hide", function() statusbar:Hide() end)
+
+		AzeriteUI6_CustomTooltipBar = statusbar
+	end
+
+	return AzeriteUI6_CustomTooltipBar
+end
+
+local GetTrackedStanding = function()
+    local data
+
+    -- Prefer the modern API
+    if (C_Reputation and C_Reputation.GetWatchedFactionData) then
+        data = C_Reputation.GetWatchedFactionData()
+    end
+
+    -- Known incompleteness bug: name (and other fields) can be empty/wrong.
+    -- Fall back to scanning the list for the watched flag.
+    if ((not data or not data.name or data.name == "") and C_Reputation and C_Reputation.GetNumFactions and C_Reputation.GetFactionDataByIndex) then
+        for i = 1, C_Reputation.GetNumFactions() do
+            local fd = C_Reputation.GetFactionDataByIndex(i)
+            if fd and fd.isWatched and fd.name and fd.name ~= "" then
+                data = fd
+                break
+            end
+        end
+    end
+
+    -- Legacy fallback (Classic Era / older clients)
+    if ((not data or not data.name) and GetWatchedFactionInfo) then
+        local name, standingID, min, max, value, factionID = GetWatchedFactionInfo()
+        if (name) then
+            data = {
+                name = name,
+                reaction = standingID,
+                currentReactionThreshold = min,
+                nextReactionThreshold = max,
+                currentStanding = value,
+                factionID = factionID,
+            }
+        end
+    end
+
+    if (not data or not data.name or data.name == "") then
+        return nil
+    end
+
+    -- GetFactionDataByID usually has the correct currentStanding / thresholds
+    -- (GetWatchedFactionData often lies about currentStanding)
+    if (data.factionID and C_Reputation.GetFactionDataByID) then
+        local accurate = C_Reputation.GetFactionDataByID(data.factionID)
+        if accurate and accurate.name then
+            data = accurate
+        end
+    end
+
+    local name = data.name
+    local standingID = data.reaction or data.currentStanding
+    local min = data.currentReactionThreshold or 0
+    local max = data.nextReactionThreshold or 1
+    local value = data.currentStanding or 0
+    local factionID = data.factionID
+
+    local standingText, standingNext
+    local isFriendship, isParagon, isMajor, hasRewardPending = false, false, false, false
+    local colorIndex = standingID
+
+    -- Friendship (Retail / where the API exists)
+    if (factionID and C_GossipInfo and C_GossipInfo.GetFriendshipReputation) then
+        local friendInfo = C_GossipInfo.GetFriendshipReputation(factionID)
+        if (friendInfo and friendInfo.friendshipFactionID and friendInfo.friendshipFactionID > 0) then
+            isFriendship = true
+            standingText = friendInfo.reaction or friendInfo.text
+            min = friendInfo.reactionThreshold or 0
+            max = friendInfo.nextThreshold or math.huge
+            value = friendInfo.standing or value
+            colorIndex = 5
+        end
+    end
+
+    -- Paragon
+    if (not isFriendship and factionID and C_Reputation) then
+        local isParagonFaction = C_Reputation.IsFactionParagonForCurrentPlayer or C_Reputation.IsFactionParagon
+        if (isParagonFaction and isParagonFaction(factionID)) then
+            local pValue, pThreshold, _, pReward = C_Reputation.GetFactionParagonInfo(factionID)
+            if (pValue and pThreshold) then
+                isParagon = true
+                hasRewardPending = pReward
+                standingText = PARAGON or "Paragon"
+                min = 0
+                max = pThreshold
+                value = pValue % pThreshold
+                colorIndex = (MAX_REPUTATION_REACTION or 8) + 1
+            end
+        end
+    end
+
+    -- Major / Renown (Retail)
+    if (not isFriendship and not isParagon and factionID and C_Reputation.IsMajorFaction and C_Reputation.IsMajorFaction(factionID)) then
+        if (C_MajorFactions and C_MajorFactions.GetMajorFactionData) then
+            local majorData = C_MajorFactions.GetMajorFactionData(factionID)
+            if (majorData) then
+                isMajor = true
+                standingText = "Renown " .. (majorData.renownLevel or "")
+                min = 0
+                max = majorData.renownLevelThreshold or 1
+                value = majorData.renownReputationEarned or 0
+                colorIndex = 5
+            end
+        end
+    end
+
+    if (not standingText) then
+        standingText = _G["FACTION_STANDING_LABEL" .. (colorIndex or standingID)] or ""
+		standingNext = _G["FACTION_STANDING_LABEL" .. ((colorIndex or standingID) + 1)]
+    end
+
+   	-- Description (when available)
+	local description
+	if (factionID) then
+		if C_Reputation and C_Reputation.GetFactionDataByID then
+			local data = C_Reputation.GetFactionDataByID(factionID)
+			description = data and data.description
+		elseif GetFactionInfoByID then
+			description = select(2, GetFactionInfoByID(factionID))
+		end
+		if (description == "") then description = nil end
+	end
+
+    -- Normalize to 0 .. range for a StatusBar
+    local barMin = 0
+    local barMax = (max or 1) - (min or 0)
+    local barValue = (value or 0) - (min or 0)
+
+	if (barMax <= 0) then barMax = 1 end
+    if (barValue < 0) then barValue = 0 end
+    if (barValue > barMax) then barValue = barMax end
+
+    local color = colorIndex and oUF.colors.reaction[colorIndex] or oUF.colors.reaction[4]
+    if (isParagon) then
+        color = oUF.colors.selection[oUF.Enum.SelectionType.Friend]
+    end
+
+    return {
+        name = name,
+        standingID = standingID,
+        standingText = standingText,
+		standingNext = standingNext,
+        min = barMin,
+        max = barMax,
+        value = barValue,
+        rawMin = min,
+        rawMax = max,
+        rawValue = value,
+        color = color,
+        factionID = factionID,
+		factionDescription = description,
+        isFriendship = isFriendship,
+        isParagon = isParagon,
+        isMajor = isMajor,
+        hasRewardPending = hasRewardPending
+    }
+end
+
+local ShowReputationTooltip = function(self)
+
+	local info = GetTrackedStanding()
+	if not info then
+		return
+	end
+
+	GameTooltip_SetDefaultAnchor(GameTooltip, self)
+	GameTooltip:ClearLines()
+
+	-- Title (colored by standing)
+	local color = info.color or oUF.colors.highlight
+	GameTooltip:SetText(info.name, color:GetRGB())
+
+	-- Description (when available)
+	if (info.factionDescription) then
+		local r, g, b = oUF.colors.offwhite:GetRGB()
+		GameTooltip:AddLine(info.factionDescription, r, g, b, true)
+		GameTooltip:AddLine(" ")
+	end
+
+	-- Friendship (Retail / where the API exists)
+	if info.isFriendship and info.factionID and C_GossipInfo and C_GossipInfo.GetFriendshipReputation then
+		local friendInfo = C_GossipInfo.GetFriendshipReputation(info.factionID)
+		if friendInfo and friendInfo.friendshipFactionID and friendInfo.friendshipFactionID > 0 then
+			local rankInfo = C_GossipInfo.GetFriendshipReputationRanks and C_GossipInfo.GetFriendshipReputationRanks(friendInfo.friendshipFactionID)
+			if rankInfo and rankInfo.maxLevel and rankInfo.maxLevel > 0 then
+				GameTooltip:SetText(info.name .. " (" .. (rankInfo.currentLevel or 0) .. " / " .. rankInfo.maxLevel .. ")", 1, 1, 1)
+			end
+			if friendInfo.text and friendInfo.text ~= "" then
+				GameTooltip:AddLine(friendInfo.text, 1, 1, 1, true)
+			end
+			if friendInfo.nextThreshold then
+				local current = (friendInfo.standing or 0) - (friendInfo.reactionThreshold or 0)
+				local max = (friendInfo.nextThreshold or 0) - (friendInfo.reactionThreshold or 0)
+				GameTooltip:AddLine((friendInfo.reaction or info.standingText) .. " (" .. BreakUpLargeNumbers(current) .. " / " .. BreakUpLargeNumbers(max) .. ")", 1, 1, 1)
+				GameTooltip:AddLine(" ")
+			else
+				GameTooltip:AddLine(friendInfo.reaction or info.standingText, 1, 1, 1)
+				GameTooltip:AddLine(" ")
+			end
+		end
+
+	-- Paragon
+	elseif info.isParagon then
+		local progress = string.format("%s (%s / %s)", info.standingText or PARAGON or "Paragon", BreakUpLargeNumbers(info.value), BreakUpLargeNumbers(info.max))
+		if info.hasRewardPending then
+			progress = progress .. " |A:ParagonReputation_Bag:0:0:0:0|a"
+		end
+		GameTooltip:AddLine(progress, 1, 1, 1)
+
+	-- Major / Renown
+	elseif info.isMajor then
+		GameTooltip:AddLine(info.standingText or "", 1, 1, 1)
+		if info.value ~= info.max then
+			GameTooltip:AddLine(BreakUpLargeNumbers(info.value) .. " / " .. BreakUpLargeNumbers(info.max), 1, 1, 1)
+		end
+
+	-- Standard standing
+	else
+		if info.value ~= info.max then
+			local standing = info.standingText or ""
+			local progress = BreakUpLargeNumbers and (BreakUpLargeNumbers(info.value) .. " / " .. BreakUpLargeNumbers(info.max)) or (info.value .. " / " .. info.max)
+			GameTooltip:AddLine(standing .. " (" .. progress .. ")", 1, 1, 1)
+		else
+			GameTooltip:AddLine(info.standingText or "", 1, 1, 1)
+		end
+	end
+
+	GameTooltip:Show()
+
+	local bar = GetTooltipStatusBar()
+
+	bar:SetMinMaxValues(0, info.max)
+	bar:SetValue(info.value)
+
+	local color = info.color or oUF.colors.offwhite
+	bar:SetStatusBarColor(color:GetRGB())
+
+	if (bar.Text) then
+		bar.Text:SetText(BreakUpLargeNumbers(info.value) .. " / " .. BreakUpLargeNumbers(info.max))
+	end
+
+	bar:Show()
+end
+
+local Badge_FadeIn = function(self)
 	-- continue the fade
 	if (self:IsMouseOver() or self.Ring:IsMouseOver()) then
 		local oldAlpha = self.Ring:GetAlpha()
@@ -79,17 +346,20 @@ local Badge_FadeOut = function(self)
 			-- goal reached, set the final alpha and cancel timer
 			self.Ring:SetAlpha(0)
 			self.Ring:Hide() -- fully hide the frame
+			self:HideTooltip() -- custom tooltip, need to hide it manually
 			self.ringFadeDirection = nil
+			self.ringTimer:Cancel()
+			self.ringTimer = nil
 		end
 	end
 end
 
 local Badge_StartFadeIn = function(self)
 	-- check for existing timers
-	if (self.ringTimer) then 
+	if (self.ringTimer) then
 		-- bail out if we already have the correct timer running
 		if (self.ringFadeDirection == "IN") then
-			return 
+			return
 		end
 		-- cancel the existing wrong timer
 		self.ringTimer:Cancel()
@@ -101,17 +371,29 @@ end
 
 local Badge_StartFadeOut = function(self)
 	-- check for existing timers
-	if (self.ringTimer) then 
+	if (self.ringTimer) then
 		-- bail out if we already have the correct timer running
 		if (self.ringFadeDirection == "OUT") then
-			return 
+			return
 		end
 		-- cancel the existing wrong timer
 		self.ringTimer:Cancel()
+		self.ringTimer = nil
 	end
 	-- start a new timer
 	self.ringFadeDirection = "OUT"
 	self.ringTimer = C_Timer.NewTicker(1/30, function() self:FadeOut() end)
+end
+
+local Badge_ShowTooltip = function(self)
+	if (GetTrackedStanding()) then
+		ShowReputationTooltip(self)
+	end
+end
+
+local Badge_HideTooltip = function(self)
+	if (GameTooltip:IsForbidden()) then return end
+	GameTooltip:Hide()
 end
 
 local Badge_OnEnter = function(self)
@@ -119,6 +401,7 @@ local Badge_OnEnter = function(self)
 	if (not self.Ring:IsShown()) then
 		self.Ring:SetAlpha(0)
 		self.Ring:Show()
+		self:ShowTooltip()
 	end
 	self:StartFadeIn()
 end
@@ -126,6 +409,7 @@ end
 local Badge_OnLeave = function(self)
 	if (not self:IsMouseOver() and not self.Ring:IsMouseOver()) then
 		self:StartFadeOut()
+		self:HideTooltip()
 	end
 end
 
@@ -148,17 +432,6 @@ local Minimap_ForceUpdateLayout = function()
 	-- Re-anchor the container itself so it cannot stay in the "underneath" position
 	MinimapCluster.MinimapContainer:ClearAllPoints()
 	MinimapCluster.MinimapContainer:SetPoint("TOP", MinimapCluster, "TOP", 10, -30)
-end
-
--- Queue the update above.
-MinimapModule.QueueMinimapLayoutUpdate = function(self, event)
-	if (event == "PLAYER_DEAD" or event == "PLAYER_ALIVE" or event == "PLAYER_UNGHOST") then
-		-- Death path can fire more than once; one short extra delay is enough
-		Minimap_ForceUpdateLayout()
-		C_Timer.After(.25, Minimap_ForceUpdateLayout)
-	else
-		C_Timer.After(.1, Minimap_ForceUpdateLayout)
-	end
 end
 
 MinimapModule.StyleQueueButton = function(self)
@@ -254,17 +527,13 @@ MinimapModule.StyleMinimap = function(self)
 		GameTimeFrame,
 		TimeManagerClockButton
 	} do
-		if (element) then 
+		if (element) then
 			element:SetParent(UIHider)
 		end
 	end
 
 	-- Style the queue button
 	self:StyleQueueButton()
-	self:RegisterEvent("PLAYER_LOGIN", "StyleQueueButton")
-	self:RegisterEvent("LFG_UPDATE", "StyleQueueButton")
-	self:RegisterEvent("UPDATE_BATTLEFIELD_STATUS", "StyleQueueButton")
-	self:RegisterEvent("LFG_QUEUE_STATUS_UPDATE", "StyleQueueButton")
 
 	-- Also hook the button’s own update if it exists
 	if (QueueStatusButton and QueueStatusButton.Update) then
@@ -305,7 +574,7 @@ MinimapModule.StyleMinimap = function(self)
 	-- Also attempt to fix the outer blob ring appearing outside
 	-- of the map bounds when having a rotating minimap.
 	-- *this still doesn't work?
-	safecall(Minimap, "SetQuestBlobRingScalar", 0) -- quests 
+	safecall(Minimap, "SetQuestBlobRingScalar", 0) -- quests
 	safecall(Minimap, "SetQuestBlobRingAlpha", 0)
 	safecall(Minimap, "SetArchBlobRingScalar", 0) -- archeology
 	safecall(Minimap, "SetArchBlobRingAlpha", 0)
@@ -314,10 +583,10 @@ MinimapModule.StyleMinimap = function(self)
 
 	-- these show outside the map when having a rotating map.
 	-- this is a blizzard bug, and not something we currently can fix.
-	if (GetCVarBool("rotateMinimap")) then 
-		safecall(Minimap, "SetQuestBlobOutsideAlpha", 0) 
-		safecall(Minimap, "SetArchBlobOutsideAlpha", 0) 
-		safecall(Minimap, "SetTaskBlobOutsideAlpha", 0) 
+	if (GetCVarBool("rotateMinimap")) then
+		safecall(Minimap, "SetQuestBlobOutsideAlpha", 0)
+		safecall(Minimap, "SetArchBlobOutsideAlpha", 0)
+		safecall(Minimap, "SetTaskBlobOutsideAlpha", 0)
 	end
 
 	-- add the tracking menu on middle-click
@@ -332,14 +601,6 @@ MinimapModule.StyleMinimap = function(self)
 			C_Timer.After(0, Minimap_ForceUpdateLayout)
 		end)
 	end
-
-	-- Re-apply on the events that are known to re-layout the cluster.
-	self:RegisterEvent("PLAYER_DEAD", "QueueMinimapLayoutUpdate")
-	self:RegisterEvent("PLAYER_ALIVE", "QueueMinimapLayoutUpdate")
-	self:RegisterEvent("PLAYER_UNGHOST", "QueueMinimapLayoutUpdate")
-	self:RegisterEvent("PLAYER_ENTERING_WORLD", "QueueMinimapLayoutUpdate")
-	self:RegisterEvent("ZONE_CHANGED_NEW_AREA", "QueueMinimapLayoutUpdate")
-	self:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED", "QueueMinimapLayoutUpdate")
 
 	-- XP bar
 	------------------------------------------
@@ -408,7 +669,7 @@ MinimapModule.StyleMinimap = function(self)
 	rested:SetPoint("CENTER", -1, 1)
 	rested:SetSize(182,182)
 	rested:SetStatusBarTexture(GetMedia("minimap-bars-single"))
-	rested:SetStatusBarColor(oUF.colors.restedBonus:GetRGB()) 
+	rested:SetStatusBarColor(oUF.colors.restedBonus:GetRGB())
 	rested:SetSparkOffset(-1/10) -- offset in degrees from the end of the bar to the spark
 	rested:SetSparkInset(17) -- distance from outer diameter to start of spark
 	rested:SetSparkSize(24,34) -- width = thickness along ring bar, height = length across
@@ -443,7 +704,6 @@ MinimapModule.StyleMinimap = function(self)
 	self.Badge = badge
 	self.Badge.Backdrop = badgeBackdrop
 	self.Badge.Value = badgeValue
-
 	self.Badge.Ring = ring
 	self.Badge.Ring.Backdrop = ringBackdrop
 
@@ -451,19 +711,77 @@ MinimapModule.StyleMinimap = function(self)
 	self.Badge.FadeOut = Badge_FadeOut
 	self.Badge.StartFadeIn = Badge_StartFadeIn
 	self.Badge.StartFadeOut = Badge_StartFadeOut
+	self.Badge.ShowTooltip = Badge_ShowTooltip
+	self.Badge.HideTooltip = Badge_HideTooltip
 
 	self.Badge:SetScript("OnEnter", Badge_OnEnter)
 	self.Badge:SetScript("OnLeave", Badge_OnLeave)
 
-	self:RegisterEvent("PLAYER_ENTERING_WORLD", "UpdateXP")
-	self:RegisterEvent("PLAYER_XP_UPDATE", "UpdateXP")
-	self:RegisterEvent("PLAYER_LEVEL_UP", "UpdateXP")
-	self:RegisterEvent("UPDATE_EXHAUSTION", "UpdateXP")
-
-	-- Only exists in Retail
+	self:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED", "OnEvent")
 	if (ns.WoWMainline) then
-		self:RegisterEvent("ENABLE_XP_GAIN", "UpdateXP")
-		self:RegisterEvent("DISABLE_XP_GAIN", "UpdateXP")
+		self:RegisterEvent("ENABLE_XP_GAIN", "OnEvent")
+		self:RegisterEvent("DISABLE_XP_GAIN", "OnEvent")
+	end
+	self:RegisterEvent("LFG_QUEUE_STATUS_UPDATE", "OnEvent")
+	self:RegisterEvent("LFG_UPDATE", "OnEvent")
+	if (C_MajorFactions) then
+		self:RegisterEvent("MAJOR_FACTION_RENOWN_LEVEL_CHANGED", "OnEvent")
+		self:RegisterEvent("MAJOR_FACTION_UNLOCKED", "OnEvent")
+	end
+	self:RegisterEvent("PLAYER_ALIVE", "OnEvent")
+	self:RegisterEvent("PLAYER_DEAD", "OnEvent")
+	self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnEvent")
+	self:RegisterEvent("PLAYER_LEVEL_UP", "OnEvent")
+	self:RegisterEvent("PLAYER_LOGIN", "OnEvent")
+	self:RegisterEvent("PLAYER_UNGHOST", "OnEvent")
+	self:RegisterEvent("PLAYER_XP_UPDATE", "OnEvent")
+	self:RegisterEvent("UPDATE_BATTLEFIELD_STATUS", "OnEvent")
+	self:RegisterEvent("UPDATE_EXHAUSTION", "OnEvent")
+	self:RegisterEvent("UPDATE_FACTION", "OnEvent")
+	self:RegisterEvent("ZONE_CHANGED_NEW_AREA", "OnEvent")
+
+end
+
+MinimapModule.QueueMinimapLayoutUpdate = function(self, event)
+	if (event == "PLAYER_DEAD" or event == "PLAYER_ALIVE" or event == "PLAYER_UNGHOST") then
+		-- Death path can fire more than once; one short extra delay is enough
+		Minimap_ForceUpdateLayout()
+		C_Timer.After(.25, Minimap_ForceUpdateLayout)
+	else
+		C_Timer.After(.1, Minimap_ForceUpdateLayout)
+	end
+end
+
+MinimapModule.UpdateReputation = function(self, event, ...)
+    local info = GetTrackedStanding()
+	if (not info) then
+		if (self.userDisabledXP) or (self.playerLevel and self.playerLevel >= GetMaxPlayerLevel()) then
+			self.Badge:Hide()
+		end
+		return
+	end
+
+	if (not self.Badge:IsShown()) then
+		self.Badge:Show()
+	end
+
+	local r, g, b = info.color:GetRGB()
+
+	self.XP:SetMinMaxValues(info.min, info.max)
+	self.XP:SetValue(info.value)
+	self.XP:SetStatusBarColor(r, g, b)
+	self.XP.Rested:Hide()
+
+	self.XP.Value:SetFormattedText("%s", ns.AbbreviateNumbers(info.max - info.value))
+	self.XP.Description:SetFormattedText(info.standingNext and string.format("to %s", info.standingNext) or info.standingText)
+	self.XP.Value:SetTextColor(r, g, b)
+	self.Badge.Value:SetTextColor(r, g, b) -- might need to brighten this up
+
+	local perc = math.floor(info.value/info.max*100)
+	if (perc > 0) then
+		self.Badge.Value:SetFormattedText("%.0f", perc)
+	else
+		self.Badge.Value:SetText("*")
 	end
 end
 
@@ -475,8 +793,12 @@ MinimapModule.UpdateXP = function(self, event, ...)
 		self.playerLevel = UnitLevel("player")
 	end
 
+	if (GetTrackedStanding()) then
+		return
+	end
+
 	-- At max level, just completely disable the widget
-	if (self.playerLevel >= GetMaxPlayerLevel()) then 
+	if (self.playerLevel >= GetMaxPlayerLevel()) then
 		self.Badge:Hide() -- all other frames are parented to this
 
 		-- kill off events, we don't need them anymore
@@ -491,13 +813,13 @@ MinimapModule.UpdateXP = function(self, event, ...)
 			self:UnregisterEvent("DISABLE_XP_GAIN", "UpdateXP")
 		end
 
-		return 
+		return
 	end
 
 	-- xp gains are disabled by the user
 	if (event == "DISABLE_XP_GAIN" or IsXPUserDisabled()) then
 		self.userDisabledXP = true
-		self.Badge:Hide() 
+		self.Badge:Hide()
 
 		-- kill off xp tracking events
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD", "UpdateXP")
@@ -519,13 +841,16 @@ MinimapModule.UpdateXP = function(self, event, ...)
 		self:RegisterEvent("UPDATE_EXHAUSTION", "UpdateXP")
 
 		-- enable the badge
+		--self.Badge:Show()
+	end
+
+	if (not self.Badge:IsShown()) then
 		self.Badge:Show()
 	end
 
 	local current = UnitXP("player")
     local max = UnitXPMax("player")
     local rested = GetXPExhaustion() or 0
-    local percent = current / max * 100
 	local r, g, b, rR, rG, rB
 
 	if (rested > 0) then
@@ -553,7 +878,7 @@ MinimapModule.UpdateXP = function(self, event, ...)
 		self.XP.Rested:SetValue(0, true)
 		self.XP.Rested:SetMinMaxValues(0, 1, true)
 	end
-	
+
 	self.XP.Value:SetFormattedText("%s", ns.AbbreviateNumbers(max-current))
 	self.XP.Description:SetFormattedText(L["to level %s"], self.playerLevel + 1)
 	self.XP.Value:SetTextColor(r, g, b)
@@ -565,7 +890,66 @@ MinimapModule.UpdateXP = function(self, event, ...)
 	else
 		self.Badge.Value:SetText(XP)
 	end
+end
 
+MinimapModule.OnEvent = function(self, event, ...)
+	if (event == "EDIT_MODE_LAYOUTS_UPDATED") then
+		self:QueueMinimapLayoutUpdate()
+
+	elseif (event == "ENABLE_XP_GAIN") then
+		self:UpdateXP(event, ...)
+
+	elseif (event == "DISABLE_XP_GAIN") then
+		self:UpdateXP(event, ...)
+
+	elseif (event == "LFG_UPDATE") then
+		self:StyleQueueButton()
+
+	elseif (event == "LFG_QUEUE_STATUS_UPDATE") then
+		self:StyleQueueButton()
+
+	elseif (event == "MAJOR_FACTION_RENOWN_LEVEL_CHANGED") then
+		self:UpdateReputation(event, ...)
+
+	elseif (event == "MAJOR_FACTION_UNLOCKED") then
+		self:UpdateReputation(event, ...)
+
+	elseif (event == "PLAYER_ALIVE") then
+		self:QueueMinimapLayoutUpdate()
+
+	elseif (event == "PLAYER_DEAD") then
+		self:QueueMinimapLayoutUpdate()
+
+	elseif (event == "PLAYER_ENTERING_WORLD") then
+		self:QueueMinimapLayoutUpdate()
+		self:UpdateXP(event, ...)
+		self:UpdateReputation(event, ...)
+
+	elseif (event == "PLAYER_LEVEL_UP") then
+		self:UpdateXP(event, ...)
+
+	elseif (event == "PLAYER_LOGIN") then
+		self:StyleQueueButton()
+
+	elseif (event == "PLAYER_UNGHOST") then
+		self:QueueMinimapLayoutUpdate()
+
+	elseif (event == "PLAYER_XP_UPDATE") then
+		self:UpdateXP(event, ...)
+
+	elseif (event == "UPDATE_BATTLEFIELD_STATUS") then
+		self:StyleQueueButton()
+
+	elseif (event == "UPDATE_EXHAUSTION") then
+		self:UpdateXP(event, ...)
+
+	elseif (event == "UPDATE_FACTION") then
+		self:UpdateXP(event, ...)
+		self:UpdateReputation(event, ...)
+
+	elseif (event == "ZONE_CHANGED_NEW_AREA") then
+		self:QueueMinimapLayoutUpdate()
+	end
 end
 
 -- This is called by the options menu on settings changes,

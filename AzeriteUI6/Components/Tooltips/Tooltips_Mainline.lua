@@ -27,6 +27,8 @@ local _, ns = ...
 
 local Tooltips = ns:NewModule("Tooltips", nil, "LibMoreEvents-1.0", "AceHook-3.0")
 
+local IN_ARENA, IN_BATTLEGROUND
+
 -- Declare module defaults
 local defaults = { profile = {
 	enable = true,
@@ -67,12 +69,13 @@ local GetUnitNameColor = function(unit)
 	return 0, 1, 0
 end
 
-local ColorTooltipHealthBar = function(tooltip)
+local GameTooltip_ColorizeNameAndBar = function(tooltip)
+
 	-- Leave Blizzard compact frame tooltips alone in BGs
-	local inBattleground = Tooltips.inBattleground
-	if (inBattleground) then
-		local owner = tooltip:GetOwner()
-		if (owner and owner.IsCompactUnitFrame) then --  or owner.unit -- not needed to check for?
+	local owner = tooltip:GetOwner()
+	if ((IN_BATTLEGROUND or IN_ARENA) and (owner and owner.unit and owner.displayedUnit and owner.healthBar)) then
+		local name = owner:GetName()
+		if (name and (string.match(name, "^CompactRaid") or string.match(name, "^CompactParty"))) then
 			GameTooltipStatusBar:SetStatusBarColor(0, 1, 0) -- reset healthbar color
 			return
 		end
@@ -102,7 +105,7 @@ local ColorTooltipHealthBar = function(tooltip)
 		local nameText = _G[tooltip:GetName().."TextLeft1"]
 		if (nameText) then
 			local nr, ng, nb = nameText:GetTextColor() -- doesn't really work if the color is encoded in the string
-			if (nr and not (issecretvalue(nr))) then
+			if (nr and not (issecretvalue(nr))) then -- this is the secrecy we must be careful with
 				r, g, b = nr, ng, nb
 			end
 		end
@@ -112,7 +115,7 @@ local ColorTooltipHealthBar = function(tooltip)
 			r, g, b = GetUnitNameColor(unit)
 		end
 
-		if (r) then
+		if (r) then -- can be secret, but doesn't appear to bug out used this way.
 			GameTooltipStatusBar:SetStatusBarColor(r, g, b)
 		end
 	end
@@ -196,16 +199,17 @@ Tooltips.StyleGameTooltip = function(self)
 
 	-- Modern (Retail / Forever / most current Classic clients)
 	if (TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall) then
-		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, ColorTooltipHealthBar)
+		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, GameTooltip_ColorizeNameAndBar)
 	else
-		GameTooltip:HookScript("OnTooltipSetUnit", ColorTooltipHealthBar)
+		GameTooltip:HookScript("OnTooltipSetUnit", GameTooltip_ColorizeNameAndBar)
 	end
 end
 
-Tooltips.OnEvent = function(self, event, ...)
+Tooltips.OnEvent = function(self, event)
 	if (event == "PLAYER_ENTERING_WORLD") then
 		local _, instanceType = IsInInstance()
-		self.inBattleground = (instanceType == "pvp") or (C_PvP.IsBattleground()) or nil
+		IN_BATTLEGROUND = instanceType == "pvp" or C_PvP.IsBattleground() or nil
+		IN_ARENA = instanceType == "arena" or C_PvP.IsArena() or nil -- no idea if there are restrictions here
 	end
 end
 
