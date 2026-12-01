@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [1.0.50-Release] 2026-12-01
+## [1.0.51-Release] 2026-12-01
 ### Added
 - Added reputation tracking to the Minimap. Replaces XP if both are available.
 
