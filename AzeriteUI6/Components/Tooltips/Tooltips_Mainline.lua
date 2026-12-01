@@ -152,7 +152,7 @@ local StyleTooltip = function(tooltip)
 
 end
 
-Tooltips.StyleGameTooltip = function(self)
+Tooltips.StyleTooltips = function(self)
 
 	-- We'd like a few more here, but secrecy made it all so hush-hush
 	for tooltipName in next,{
@@ -233,5 +233,5 @@ end
 
 Tooltips.OnEnable = function(self)
 	self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnEvent")
-	self:StyleGameTooltip()
+	self:StyleTooltips()
 end
