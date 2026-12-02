@@ -25,22 +25,20 @@
 --]]
 local _, ns = ...
 
--- Returns a format string and input values
-local DAY, HOUR, MINUTE = 86400, 3600, 60
-ns.AbbreviateTime = function(secs)
-	if (secs > DAY) then -- more than a day
-		return "%.0f%s", math.ceil(secs / DAY), "d"
-	elseif (secs > HOUR) then -- more than an hour
-		return "%.0f%s", math.ceil(secs / HOUR), "h"
-	elseif (secs > MINUTE) then -- more than a minute
-		return "%.0f%s", math.ceil(secs / MINUTE), "m"
-	elseif (secs > 5) then
-		return "%.0f", math.ceil(secs)
-	elseif (secs > .9) then
-		return "|cffff8800%.0f|r", math.ceil(secs)
-	elseif (secs > .05) then
-		return "|cffff0000%.0f|r", secs*10 - secs*10%1
-	else
-		return ""
-	end
+ns.IsDateInRange = function(day1, month1, year1, day2, month2, year2)
+	local now = time()
+	local first = time({ year = year1, month = month1, day = day1, hour = 0, min = 0, sec = 0 })
+	local last = time({ year = year2, month = month2, day = day2, hour = 23, min = 59, sec = 59 })
+	return now >= first and now <= last
+end
+
+ns.IsSnowing = function()
+	local year = tonumber(date("%Y"))
+	--return ns.IsDateInRange(1,12,year-1,2,1,year) or ns.IsDateInRange(1,12,year,2,1,year+1)
+	return ns.IsDateInRange(16,12,year-1, 2,1,year) or ns.IsDateInRange(16,12,year, 2,1,year+1)
+end
+
+ns.IsWholesome = function()
+	local year = tonumber(date("%Y"))
+	return ns.IsDateInRange(9,2,year, 23,2,year)
 end

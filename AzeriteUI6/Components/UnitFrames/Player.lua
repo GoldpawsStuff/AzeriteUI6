@@ -166,6 +166,19 @@ end
 -- Trigger PvPIndicator post update when combat status is toggled.
 local CombatIndicator_PostUpdate = function(element, inCombat)
 	element.__owner.PvPIndicator:ForceUpdate()
+	if (ns.IsWholesome() and not element.isWholeSome) then
+		element:SetSize(48,48)
+		element:SetPoint("BOTTOMLEFT", 60, 4)
+		element:SetTexture(GetMedia("icon-heart-red"))
+		element:SetVertexColor(element.__owner.colors.ui:GetRGB())
+		element.isWholeSome = true
+	elseif (not ns.IsWholesome() and element.isWholeSome) then
+		element:SetSize(80,80)
+		element:SetPoint("BOTTOMLEFT", 42, -16)
+		element:SetTexture(GetMedia("icon-combat"))
+		element:SetVertexColor(element.__owner.colors.uidark:GetRGB())
+		element.isWholeSome = nil
+	end
 end
 
 -- Only show Horde/Alliance badges, and hide them in combat.
@@ -407,7 +420,9 @@ end
 
 local UnitFrame_PostUpdate = function(self, event, unit, ...)
 	self.Power:ForceUpdate()
+	self.Power.Lights:SetShown(ns.IsSnowing())
 	self.AdditionalPower:ForceUpdate()
+	self.AdditionalPower.Lights:SetShown(ns.IsSnowing())
 end
 
 local UnitFrame_OnEvent = function(self, event, unit, ...)
@@ -568,6 +583,12 @@ local style = function(self, unit)
 		power:GetStatusBarTexture():SetAlpha(1)
 	end
 
+	-- Decorations
+	local powerLights = power:CreateTexture(nil, "BACKGROUND", nil, -4)
+	powerLights:SetSize(197, 197)
+	powerLights:SetPoint("CENTER", -2, 24)
+	powerLights:SetTexture(GetMedia("seasonal_winterveil_crystal"))
+
 	-- Power Value
 	local powerValue = power:CreateFontString(nil, "OVERLAY", nil, 1)
 	powerValue:SetPoint("CENTER", power, "CENTER", 0, -16)
@@ -595,6 +616,7 @@ local style = function(self, unit)
 	-- Register it with oUF
 	self.Power = power
 	self.Power.Backdrop = powerBg
+	self.Power.Lights = powerLights
 	self.Power.Value = powerValue
 	self.Power.PostUpdate = Power_UpdateVisibility
 	self.Power.UpdateColor = Power_UpdateColor
@@ -651,6 +673,11 @@ local style = function(self, unit)
 	manaCase:SetTexture(GetMedia("orb_case_hi"))
 	manaCase:SetVertexColor(self.colors.ui:GetRGB())
 
+	local manaLights = manaCaseFrame:CreateTexture(nil, "ARTWORK", nil, 3)
+	manaLights:SetSize(188, 188)
+	manaLights:SetPoint("CENTER", mana, "CENTER", 0, 0)
+	manaLights:SetTexture(GetMedia("seasonal_winterveil_orb"))
+
 	-- mana Orb Value
 	local manaValue = manaCaseFrame:CreateFontString(nil, "OVERLAY", nil, 1)
 	manaValue:SetPoint("CENTER", 3, 0)
@@ -666,6 +693,7 @@ local style = function(self, unit)
 	self.AdditionalPower.Backdrop = manaBackdrop
 	self.AdditionalPower.Shade = manaShade
 	self.AdditionalPower.Case = manaCase
+	self.AdditionalPower.Lights = manaLights
 	self.AdditionalPower.Value = manaValue
 	self.AdditionalPower.Override = Mana_Override
 	self.AdditionalPower.OverrideVisibility = Mana_UpdateVisibility

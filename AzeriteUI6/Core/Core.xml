@@ -6,7 +6,7 @@
 	<Script file="API\Numbers.lua"/>
 	<Script file="API\Secrets.lua"/>
 	<Script file="API\Tables.lua"/>
-	<!--<Script file="API\Time.lua"/>-->
+	<Script file="API\Time.lua"/>
 
 	<Script file="Core.lua"/>
 	<Script file="EditMode.lua"/>
