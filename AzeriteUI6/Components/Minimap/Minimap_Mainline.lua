@@ -391,11 +391,6 @@ local Badge_ShowTooltip = function(self)
 	end
 end
 
-local Badge_HideTooltip = function(self)
-	if (GameTooltip:IsForbidden()) then return end
-	GameTooltip:Hide()
-end
-
 local Badge_OnEnter = function(self)
 	-- check if ring is visible
 	if (not self.Ring:IsShown()) then
@@ -411,6 +406,11 @@ local Badge_OnLeave = function(self)
 		self:StartFadeOut()
 		self:HideTooltip()
 	end
+end
+
+local HideTooltip = function(self)
+	if (GameTooltip:IsForbidden()) then return end
+	GameTooltip:Hide()
 end
 
 -- Will this taint or create other problems now?
@@ -535,9 +535,14 @@ MinimapModule.StyleMinimap = function(self)
 	-- Style the queue button
 	self:StyleQueueButton()
 
-	-- Also hook the button’s own update if it exists
-	if (QueueStatusButton and QueueStatusButton.Update) then
-		self:SecureHook(QueueStatusButton, "Update", "StyleQueueButton")
+	if (QueueStatusButton) then
+		self:HookScript(QueueStatusButton, "OnEnter", HideTooltip)
+		if (QueueStatusButton.Update) then
+			self:SecureHook(QueueStatusButton, "Update", "StyleQueueButton")
+		end
+	end
+	if (QueueStatusFrame) then
+		self:HookScript(QueueStatusFrame, "OnShow", HideTooltip)
 	end
 
 	-- hide various banners and retail buttons too? figure out what they are!
@@ -712,7 +717,7 @@ MinimapModule.StyleMinimap = function(self)
 	self.Badge.StartFadeIn = Badge_StartFadeIn
 	self.Badge.StartFadeOut = Badge_StartFadeOut
 	self.Badge.ShowTooltip = Badge_ShowTooltip
-	self.Badge.HideTooltip = Badge_HideTooltip
+	self.Badge.HideTooltip = HideTooltip
 
 	self.Badge:SetScript("OnEnter", Badge_OnEnter)
 	self.Badge:SetScript("OnLeave", Badge_OnLeave)
