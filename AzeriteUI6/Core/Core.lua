@@ -237,18 +237,13 @@ end
 -- Temporary solution while developing. 
 -- *Doesn't actually hide anything, just adds hover visibility.
 ns.HideClutter = function(self)
-	--for element, fadeGroup in next,{
-	--	--["BagsBar"] = "BagsBar",
-	--	--["BuffFrame"] = "PlayerAuras",
-	--	--["DebuffFrame"] = "PlayerAuras",
-	--	--["MainStatusTrackingBarContainer"] = "StatusBars",
-	--	--["MicroMenu"] = "MicroMenu",
-	--	--["MicroMenuContainer"] = "MicroMenu",
-	--} do
-	--	if (_G[element]) then
-	--		self:RegisterFrameForFading(_G[element], fadeGroup == true and element or fadeGroup)
-	--	end
-	--end
+	for element,fadeGroup in next,{
+		["GIL_MinimapButton"] = "GIL_MinimapButton"
+	} do
+		if (_G[element]) then
+			self:RegisterFrameForFading(_G[element], fadeGroup == true and element or fadeGroup)
+		end
+	end
 	-- Just fade them all out
 	local lib = LibStub("LibDBIcon-1.0", true)
 	if (lib) then
