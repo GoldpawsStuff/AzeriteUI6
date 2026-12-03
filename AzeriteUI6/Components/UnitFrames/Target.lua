@@ -50,13 +50,12 @@ local createAlphaCurve = function(min, max)
 	return alphaCurve
 end
 
--- Add an aura filter group and apply styling
 local Auras_AddGroup = function(element, filter, data)
 	if (string.find(filter, "HARM")) then
-		data.initializeFrame = ns.AuraButton_InitializeBigDebuff
+		data.initializeFrame = ns.AuraButton_GetInitializer(36, 36, 12, 14, false, true, false, "ANCHOR_BOTTOMLEFT", 0, -4)
 	else
-		data.initializeFrame = ns.AuraButton_InitializeBigBuff
-	end 
+		data.initializeFrame = ns.AuraButton_GetInitializer(36, 36, 12, 14, true, false, false, "ANCHOR_BOTTOMLEFT", 0, -4)
+	end
 	return element:AddGroup(filter, data)
 end
 
@@ -754,7 +753,6 @@ local style = function(self, unit)
 	self.Castbar.Texture = castbarTex
 	self.Castbar.Text = castName
 	self.Castbar.Time = castbarTime
-	--self.Castbar.OnUpdate = (not ns.WoWCamelot and not ns.WoWMainline) and onUpdate
 	self.Castbar.PostCastInterruptible = Castbar_PostCastInterruptible
 
 	-- Power Crystal
@@ -813,15 +811,7 @@ local style = function(self, unit)
 	portraitBg:SetTexture(GetMedia("party_portrait_back"))
 	portraitBg:SetVertexColor(.5, .5, .5)
 
-	local portraitOverlayFrame = nil
-	portraitOverlayFrame = CreateFrame("Frame", nil, self, "PingReceiverAttributeTemplate")
-
-	if (ns.WoWMainline or ns.WoWCamelot) then
-		Mixin(portraitOverlayFrame, PingableTypeMixin)
-	end
-
-	portraitOverlayFrame.GetContextualPingType = function(self) return PingUtil:GetContextualPingTypeForUnit(self:GetTargetPingGUID()) end
-	portraitOverlayFrame.GetTargetPingGUID = function(self) return UnitGUID(unit) end
+	local portraitOverlayFrame = CreateFrame("Frame", nil, self)
 	portraitOverlayFrame:SetFrameLevel(self:GetFrameLevel() - 1)
 	portraitOverlayFrame:SetAllPoints()
 
@@ -835,6 +825,16 @@ local style = function(self, unit)
 	portraitBorder:SetSize(187, 187)
 	portraitBorder:SetTexture(GetMedia("portrait_frame_hi"))
 	portraitBorder:SetVertexColor(self.colors.ui:GetRGB())
+
+	local pingFrame = nil
+	pingFrame = CreateFrame("Frame", nil, self, "PingReceiverAttributeTemplate")
+	pingFrame.GetContextualPingType = function(self) return PingUtil:GetContextualPingTypeForUnit(self:GetTargetPingGUID()) end
+	pingFrame.GetTargetPingGUID = function(self) return UnitGUID(unit) end
+	pingFrame:SetAllPoints(portraitOverlayFrame)
+
+	if (ns.WoWMainline or ns.WoWCamelot) then
+		Mixin(pingFrame, PingableTypeMixin)
+	end
 
 	self.Portrait = portrait
 	self.Portrait.Bg = portraitBg

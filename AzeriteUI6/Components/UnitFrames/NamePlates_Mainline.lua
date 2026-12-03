@@ -134,7 +134,6 @@ local defaults = { profile = {
 	enabled = true,
 	showLevel = true,
 	
-	
 }}
 
 -- Include our CVar listing
@@ -626,7 +625,6 @@ local style = function(self, unit)
 
 	self.Classification = classification
 
-
 	-- Top: The player's running DoTs and Debuffs (nameplateShowPersonal)
 	local aurasHarmful = self:CreateAurasElement()
 	aurasHarmful:SetPoint("BOTTOMLEFT", self.Health, "TOPLEFT", -8, 10)
@@ -639,7 +637,7 @@ local style = function(self, unit)
 			}
 		},
 		maxFrameCount = 4, -- blizz default
-		initializeFrame = ns.AuraButton_InitializeNamePlateDebuff,
+		initializeFrame = ns.AuraButton_GetInitializer(22, 22, 11, 11, false, false, false),
 		layout = {
 			elementSpacing = 4, -- horizontal gap between icons
 			lineSpacing = 4 -- vertical gap between rows
@@ -658,7 +656,7 @@ local style = function(self, unit)
 			excludeSpellIDs = {}
 		},
 		maxFrameCount = 2,
-		initializeFrame = ns.AuraButton_InitializeNamePlateBuff,
+		initializeFrame = ns.AuraButton_GetInitializer(18, 18, 11, 11, false, false, false),
 		layout = {
 			elementSpacing = 4,
 			lineSpacing = 4
@@ -677,7 +675,7 @@ local style = function(self, unit)
 			}
 		},
 		maxFrameCount = 2,
-		initializeFrame = ns.AuraButton_InitializeNamePlateCC,
+		initializeFrame = ns.AuraButton_GetInitializer(18, 18, 11, 11, false, false, false),
 		layout = {
 			elementSpacing = 4,
 			lineSpacing = 4,

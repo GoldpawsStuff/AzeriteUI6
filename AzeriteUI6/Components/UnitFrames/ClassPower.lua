@@ -503,7 +503,7 @@ end
 ClassPower.GetOptions = function(self)
 	return {
 		type = "group",
-		name = (ns.WoWVanilla or ns.WoWCamelot) and L["Combo Points"] or L["Class Power"], 
+		name = (ns.WoWVanilla or ns.WoWCamelot) and L["Player Combo Points"] or L["Player Class Power"],
 		arg = { menuName = (ns.WoWVanilla or ns.WoWCamelot) and L["Combo Points"] or L["Class Power"] },
 		order = 235,
 		args = {

@@ -153,308 +153,126 @@ end
 -- 	ANCHOR_LEFT			Up and to the left
 -- 	ANCHOR_CURSOR		At the mouse
 -- 	
-local Auras_SetTooltipAnchor = function(button)
-	local unit = button:GetParent().__owner.__unit
-	if (unit == "player") then 
-		button:SetTooltipAnchorPoint("ANCHOR_RIGHT", 0, 4) -- tooltip's bottom left anchored to the icon's top right
-	else
-		button:SetTooltipAnchorPoint("ANCHOR_BOTTOMLEFT", 0, -4) -- tooltip's top right anchored to the icon's bottom left
+ns.AuraButton_GetInitializer = function(width, height, countSize, timeSize, allowCancel, colorHarmful, colorHelpful, anchor, offsetX, offsetY, centerTime)
+	return function(button)
+		local icon = button:CreateTexture(nil, "BORDER")
+		icon:SetMask(GetMedia("actionbutton-mask-square"))
+		icon:SetPoint("TOPLEFT", 2, -2)
+		icon:SetPoint("BOTTOMRIGHT", -2, 2)
+		icon:SetTexCoord(5/64, 59/64, 5/64, 59/64)
+		button.Icon = icon
+
+		-- Use a custom four-slice border when custom coloring is needed
+		local border = CreateFrame("Frame", nil, button, not(colorHarmful or colorHelpful) and "BackdropTemplate" or nil)
+		if not(colorHarmful or colorHelpful) then
+			border:SetBackdrop({ edgeFile = GetMedia("border-aura"), edgeSize = 12 })
+			border:SetBackdropBorderColor(oUF.colors.verydarkgray:GetRGB())
+		end
+		border:SetPoint("TOPLEFT", -6, 6)
+		border:SetPoint("BOTTOMRIGHT", 6, -6)
+		border:SetFrameLevel(button:GetFrameLevel() + 2)
+		button.Border = border
+
+		-- adjust the stack count
+		local count = border:CreateFontString(nil, "OVERLAY")
+		count:SetFontObject(GetFont(countSize,true))
+		count:SetTextColor(oUF.colors.offwhite:GetRGB())
+		count:ClearAllPoints()
+		count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 3)
+		button.Count = count
+
+		local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
+		cooldown:SetAllPoints(icon)
+		cooldown:SetHideCountdownNumbers(true)
+		cooldown:SetDrawBling(false)
+		cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
+		button.Cooldown = cooldown
+
+		local time = border:CreateFontString(nil, "OVERLAY")
+		time:SetFontObject(GetFont(timeSize, true))
+		if (centerTime) then
+			time:SetPoint("CENTER", button, "CENTER", 0, 0)
+		else
+			time:SetPoint("TOPLEFT", button, "TOPLEFT", -5, 5)
+		end
+		time:SetTextColor(oUF.colors.offwhite:GetRGB())
+		button.Time = time
+
+		button:SetSize(width, height)
+		button:SetIcon(icon)
+		button:SetDurationCooldown(cooldown)
+		button:SetDurationText(time, { textFormatter = ns:GetCountdownFormatter() })
+
+		-- Allow right-click cancel of Helpful auras
+		if (allowCancel) then
+			button:EnableMouse(true)
+			button:SetCancelAuraButtons("RightButtonUp")
+		end
+
+		-- Use our custom border supporting coloring
+		if (colorHarmful or colorHelpful) then
+			Auras_CreateFourSlice(button, colorHarmful, colorHelpful)
+		end
+
+		-- Tooltip anchor point
+		if (anchor) then
+			button:SetTooltipAnchorPoint(anchor, offsetX or 0, offsetY or 0)
+		else
+			button:SetTooltipAnchorPoint("ANCHOR_BOTTOMLEFT", 0, -4)
+		end
 	end
 end
 
--- Floating Player Buff Display
-ns.AuraButton_InitializeFloatingBuff = function(button)
-	local icon = button:CreateTexture(nil, "BORDER")
-	icon:SetMask(GetMedia("actionbutton-mask-square"))
-	icon:SetPoint("TOPLEFT", 2, -2)
-	icon:SetPoint("BOTTOMRIGHT", -2, 2)
-	icon:SetTexCoord(5/64, 59/64, 5/64, 59/64)
-	button.Icon = icon
+ns.AuraButton_GetInitializerCircular = function(width, height, countSize, timeSize, anchor, offsetX, offsetY)
+	return function(button)
+		local icon = button:CreateTexture(nil, "BORDER")
+		icon:SetMask(GetMedia("actionbutton-mask-circular"))
+		icon:SetPoint("TOPLEFT", -4, 4)
+		icon:SetPoint("BOTTOMRIGHT", 4, -4)
+		button.Icon = icon
 
-	local border = CreateFrame("Frame", nil, button, "BackdropTemplate")
-	border:SetBackdrop({ edgeFile = GetMedia("border-aura"), edgeSize = 12 })
-	border:SetBackdropBorderColor(oUF.colors.verydarkgray:GetRGB())
-	border:SetPoint("TOPLEFT", -6, 6)
-	border:SetPoint("BOTTOMRIGHT", 6, -6)
-	border:SetFrameLevel(button:GetFrameLevel() + 2)
-	button.Border = border
+		local border = CreateFrame("Frame", nil, button)
+		border:SetPoint("TOPLEFT")
+		border:SetPoint("BOTTOMRIGHT")
+		border:SetFrameLevel(button:GetFrameLevel() + 2)
+		button.Border = border
 
-	-- adjust the stack count
-	local count = border:CreateFontString(nil, "OVERLAY")
-	count:SetFontObject(GetFont(11,true))
-	count:SetTextColor(oUF.colors.offwhite:GetRGB())
-	count:ClearAllPoints()
-	count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 3)
-	button.Count = count
+		-- adjust the stack count
+		local count = border:CreateFontString(nil, "OVERLAY")
+		count:SetFontObject(GetFont(countSize,true))
+		count:SetTextColor(oUF.colors.offwhite:GetRGB())
+		count:ClearAllPoints()
+		count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 3)
+		button.Count = count
 
-	local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
-	cooldown:SetAllPoints(icon)
-	cooldown:SetHideCountdownNumbers(true)
-	cooldown:SetDrawBling(false)
-	cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
-	button.Cooldown = cooldown
+		local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
+		cooldown:SetSwipeTexture(GetMedia("minimap-mask-opaque"))
+		cooldown:SetSwipeColor(0, 0, 0, .5)
+		cooldown:SetDrawSwipe(true)
+		cooldown:SetAllPoints(button)
+		cooldown:SetHideCountdownNumbers(true)
+		cooldown:SetDrawBling(false)
+		cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
+		button.Cooldown = cooldown
 
-	local time = border:CreateFontString(nil, "OVERLAY")
-	time:SetFontObject(GetFont(12, true))
-	time:SetPoint("TOPLEFT", button, "TOPLEFT", -5, 5)
-	time:SetTextColor(oUF.colors.offwhite:GetRGB())
-	button.Time = time
+		local time = border:CreateFontString(nil, "OVERLAY")
+		time:SetFontObject(GetFont(timeSize, true))
+		time:SetPoint("CENTER", button, "CENTER", 0, 0)
+		time:SetTextColor(oUF.colors.offwhite:GetRGB())
+		button.Time = time
 
-	button:SetSize(30,30)
-	button:SetIcon(icon)
-	button:SetDurationCooldown(cooldown)
-	button:SetDurationText(time, { textFormatter = ns:GetCountdownFormatter() })
-	button:SetTooltipAnchorPoint("ANCHOR_BOTTOMLEFT", 0, -4) -- tooltip's top right anchored to the icon's bottom left
+		button:SetSize(width, height)
+		button:SetIcon(icon)
+		button:SetDurationCooldown(cooldown)
+		button:SetDurationText(time, { textFormatter = ns:GetCountdownFormatter() })
 
-	button:EnableMouse(true)
-	button:SetCancelAuraButtons("RightButtonUp")
-end
-
--- Floating Player Debuff Display
-ns.AuraButton_InitializeFloatingDebuff = function(button)
-	local icon = button:CreateTexture(nil, "BORDER")
-	icon:SetMask(GetMedia("actionbutton-mask-square"))
-	icon:SetPoint("TOPLEFT", 2, -2)
-	icon:SetPoint("BOTTOMRIGHT", -2, 2)
-	icon:SetTexCoord(5/64, 59/64, 5/64, 59/64)
-	button.Icon = icon
-
-	local border = CreateFrame("Frame", nil, button, "BackdropTemplate")
-	border:SetBackdrop({ edgeFile = GetMedia("border-aura"), edgeSize = 12 })
-	border:SetBackdropBorderColor(oUF.colors.debuff.none:GetRGB())
-	border:SetPoint("TOPLEFT", -6, 6)
-	border:SetPoint("BOTTOMRIGHT", 6, -6)
-	border:SetFrameLevel(button:GetFrameLevel() + 2)
-	button.Border = border
-
-	-- adjust the stack count
-	local count = border:CreateFontString(nil, "OVERLAY")
-	count:SetFontObject(GetFont(11,true))
-	count:SetTextColor(oUF.colors.offwhite:GetRGB())
-	count:ClearAllPoints()
-	count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 3)
-	button.Count = count
-
-	local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
-	cooldown:SetAllPoints(icon)
-	cooldown:SetHideCountdownNumbers(true)
-	cooldown:SetDrawBling(false)
-	cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
-	button.Cooldown = cooldown
-
-	local time = border:CreateFontString(nil, "OVERLAY")
-	time:SetFontObject(GetFont(11, true))
-	time:SetPoint("TOPLEFT", button, "TOPLEFT", -5, 5)
-	time:SetTextColor(oUF.colors.offwhite:GetRGB())
-	button.Time = time
-
-	button:SetSize(26,26)
-	button:SetIcon(icon)
-	button:SetDurationCooldown(cooldown)
-	button:SetDurationText(time, { textFormatter = ns:GetCountdownFormatter() })
-	button:SetTooltipAnchorPoint("ANCHOR_BOTTOMLEFT", 0, -4) -- tooltip's top right anchored to the icon's bottom left
-end
-
--- Player/Target UnitFrame Buffs
-ns.AuraButton_InitializeBigBuff = function(button)
-	local icon = button:CreateTexture(nil, "BORDER")
-	icon:SetMask(GetMedia("actionbutton-mask-square"))
-	icon:SetPoint("TOPLEFT", 2, -2)
-	icon:SetPoint("BOTTOMRIGHT", -2, 2)
-	icon:SetTexCoord(5/64, 59/64, 5/64, 59/64)
-	button.Icon = icon
-
-	local border = CreateFrame("Frame", nil, button, "BackdropTemplate")
-	border:SetBackdrop({ edgeFile = GetMedia("border-aura"), edgeSize = 12 })
-	border:SetBackdropBorderColor(oUF.colors.verydarkgray:GetRGB())
-	border:SetPoint("TOPLEFT", -6, 6)
-	border:SetPoint("BOTTOMRIGHT", 6, -6)
-	border:SetFrameLevel(button:GetFrameLevel() + 2)
-	button.Border = border
-
-	-- adjust the stack count
-	local count = border:CreateFontString(nil, "OVERLAY")
-	count:SetFontObject(GetFont(12,true))
-	count:SetTextColor(oUF.colors.offwhite:GetRGB())
-	count:ClearAllPoints()
-	count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 3)
-	button.Count = count
-
-	local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
-	cooldown:SetAllPoints(icon)
-	cooldown:SetHideCountdownNumbers(true)
-	cooldown:SetDrawBling(false)
-	cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
-	button.Cooldown = cooldown
-
-	local time = border:CreateFontString(nil, "OVERLAY")
-	time:SetFontObject(GetFont(14, true))
-	time:SetPoint("TOPLEFT", button, "TOPLEFT", -5, 5)
-	time:SetTextColor(oUF.colors.offwhite:GetRGB())
-	button.Time = time
-
-	button:SetSize(36,36)
-	button:SetIcon(icon)
-	button:SetDurationCooldown(cooldown)
-	button:SetDurationText(time, { textFormatter = ns:GetCountdownFormatter() })
-
-	Auras_SetTooltipAnchor(button)
-
-	button:EnableMouse(true)
-	button:SetCancelAuraButtons("RightButtonUp")
-end
-
--- Player/Target UnitFrame Debuffs
-ns.AuraButton_InitializeBigDebuff = function(button)
-	local icon = button:CreateTexture(nil, "BORDER")
-	icon:SetMask(GetMedia("actionbutton-mask-square"))
-	icon:SetPoint("TOPLEFT", 2, -2)
-	icon:SetPoint("BOTTOMRIGHT", -2, 2)
-	icon:SetTexCoord(5/64, 59/64, 5/64, 59/64)
-	button.Icon = icon
-
-	local border = CreateFrame("Frame", nil, button)
-	border:SetPoint("TOPLEFT", -6, 6)
-	border:SetPoint("BOTTOMRIGHT", 6, -6)
-	border:SetFrameLevel(button:GetFrameLevel() + 2)
-	button.Border = border
-
-	-- adjust the stack count
-	local count = border:CreateFontString(nil, "OVERLAY")
-	count:SetFontObject(GetFont(12,true))
-	count:SetTextColor(oUF.colors.offwhite:GetRGB())
-	count:ClearAllPoints()
-	count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 3)
-	button.Count = count
-
-	local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
-	cooldown:SetAllPoints(icon)
-	cooldown:SetHideCountdownNumbers(true)
-	cooldown:SetDrawBling(false)
-	cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
-	button.Cooldown = cooldown
-
-	local time = border:CreateFontString(nil, "OVERLAY")
-	time:SetFontObject(GetFont(14, true))
-	time:SetPoint("TOPLEFT", button, "TOPLEFT", -5, 5)
-	time:SetTextColor(oUF.colors.offwhite:GetRGB())
-	button.Time = time
-
-	button:SetSize(36,36)
-	button:SetIcon(icon)
-	button:SetDurationCooldown(cooldown)
-	button:SetDurationText(time, { textFormatter = ns:GetCountdownFormatter() })
-
-	Auras_CreateFourSlice(button, true, false)
-	Auras_SetTooltipAnchor(button)
-end
-
--- NamePlate UnitFrame Debuffs
-ns.AuraButton_InitializeNamePlateDebuff = function(button)
-	local icon = button:CreateTexture(nil, "BORDER")
-	icon:SetMask(GetMedia("actionbutton-mask-square"))
-	icon:SetPoint("TOPLEFT", 2, -2)
-	icon:SetPoint("BOTTOMRIGHT", -2, 2)
-	icon:SetTexCoord(5/64, 59/64, 5/64, 59/64)
-	button.Icon = icon
-
-	local border = CreateFrame("Frame", nil, button, "BackdropTemplate")
-	border:SetBackdrop({ edgeFile = GetMedia("border-aura"), edgeSize = 12 })
-	border:SetBackdropBorderColor(oUF.colors.verydarkgray:GetRGB())
-	border:SetPoint("TOPLEFT", -6, 6)
-	border:SetPoint("BOTTOMRIGHT", 6, -6)
-	border:SetFrameLevel(button:GetFrameLevel() + 2)
-	button.Border = border
-
-	local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
-	cooldown:SetAllPoints(icon)
-	cooldown:SetHideCountdownNumbers(true)
-	cooldown:SetDrawBling(false)
-	cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
-	button.Cooldown = cooldown
-
-	local time = border:CreateFontString(nil, "OVERLAY")
-	time:SetFontObject(GetFont(11, true))
-	time:SetPoint("TOPLEFT", button, "TOPLEFT", -5, 5)
-	time:SetTextColor(oUF.colors.offwhite:GetRGB())
-	button.Time = time
-
-	button:SetSize(22, 22)
-	button:SetIcon(icon)
-	button:SetDurationCooldown(cooldown)
-	button:SetDurationText(time, { textFormatter = ns:GetCountdownFormatter() })
-end
-
--- NamePlate UnitFrame CC
-ns.AuraButton_InitializeNamePlateCC = function(button)
-	local icon = button:CreateTexture(nil, "BORDER")
-	icon:SetMask(GetMedia("actionbutton-mask-square"))
-	icon:SetPoint("TOPLEFT", 2, -2)
-	icon:SetPoint("BOTTOMRIGHT", -2, 2)
-	icon:SetTexCoord(5/64, 59/64, 5/64, 59/64)
-	button.Icon = icon
-
-	local border = CreateFrame("Frame", nil, button, "BackdropTemplate")
-	border:SetBackdrop({ edgeFile = GetMedia("border-aura"), edgeSize = 12 })
-	border:SetBackdropBorderColor(oUF.colors.verydarkgray:GetRGB())
-	border:SetPoint("TOPLEFT", -6, 6)
-	border:SetPoint("BOTTOMRIGHT", 6, -6)
-	border:SetFrameLevel(button:GetFrameLevel() + 2)
-	button.Border = border
-
-	local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
-	cooldown:SetAllPoints(icon)
-	cooldown:SetHideCountdownNumbers(true)
-	cooldown:SetDrawBling(false)
-	cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
-	button.Cooldown = cooldown
-
-	local time = border:CreateFontString(nil, "OVERLAY")
-	time:SetFontObject(GetFont(11, true))
-	time:SetPoint("TOPLEFT", button, "TOPLEFT", -5, 5)
-	time:SetTextColor(oUF.colors.offwhite:GetRGB())
-	button.Time = time
-
-	button:SetSize(18, 18)
-	button:SetIcon(icon)
-	button:SetDurationCooldown(cooldown)
-	button:SetDurationText(time, { textFormatter = ns:GetCountdownFormatter() })
-end
-
--- NamePlate UnitFrame Buffs
-ns.AuraButton_InitializeNamePlateBuff = function(button)
-	local icon = button:CreateTexture(nil, "BORDER")
-	icon:SetMask(GetMedia("actionbutton-mask-square"))
-	icon:SetPoint("TOPLEFT", 2, -2)
-	icon:SetPoint("BOTTOMRIGHT", -2, 2)
-	icon:SetTexCoord(5/64, 59/64, 5/64, 59/64)
-	button.Icon = icon
-
-	local border = CreateFrame("Frame", nil, button, "BackdropTemplate")
-	border:SetBackdrop({ edgeFile = GetMedia("border-aura"), edgeSize = 12 })
-	border:SetBackdropBorderColor(oUF.colors.verydarkgray:GetRGB())
-	border:SetPoint("TOPLEFT", -6, 6)
-	border:SetPoint("BOTTOMRIGHT", 6, -6)
-	border:SetFrameLevel(button:GetFrameLevel() + 2)
-	button.Border = border
-
-	local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
-	cooldown:SetAllPoints(icon)
-	cooldown:SetHideCountdownNumbers(true)
-	cooldown:SetDrawBling(false)
-	cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
-	button.Cooldown = cooldown
-
-	local time = border:CreateFontString(nil, "OVERLAY")
-	time:SetFontObject(GetFont(11, true))
-	time:SetPoint("TOPLEFT", button, "TOPLEFT", -5, 5)
-	time:SetTextColor(oUF.colors.offwhite:GetRGB())
-	button.Time = time
-
-	button:SetSize(18, 18)
-	button:SetIcon(icon)
-	button:SetDurationCooldown(cooldown)
-	button:SetDurationText(time, { textFormatter = ns:GetCountdownFormatter() })
+		-- Tooltip anchor point
+		if (anchor) then
+			button:SetTooltipAnchorPoint(anchor, offsetX or 0, offsetY or 0)
+		else
+			button:SetTooltipAnchorPoint("ANCHOR_BOTTOMLEFT", 0, -4)
+		end
+	end
 end
 
 -- Generates a sorted list of whitelisted auras by keywords, with no duplicates

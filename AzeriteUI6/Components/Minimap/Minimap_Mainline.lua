@@ -536,11 +536,16 @@ MinimapModule.StyleMinimap = function(self)
 	self:StyleQueueButton()
 
 	if (QueueStatusButton) then
+		-- Avoid duplicate tooltips when hovering the PvP Eye
 		self:HookScript(QueueStatusButton, "OnEnter", HideTooltip)
+
+		-- Add an extra hook for the styling. Doesn't exist in Forever.
 		if (QueueStatusButton.Update) then
 			self:SecureHook(QueueStatusButton, "Update", "StyleQueueButton")
 		end
 	end
+
+	-- Avoid duplicate tooltips when hovering the PvP Eye
 	if (QueueStatusFrame) then
 		self:HookScript(QueueStatusFrame, "OnShow", HideTooltip)
 	end

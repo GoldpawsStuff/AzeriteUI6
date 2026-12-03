@@ -73,9 +73,9 @@ end
 -- Add an aura filter group and apply styling
 local Auras_AddGroup = function(element, filter, data)
 	if (string.find(filter, "HARM")) then
-		data.initializeFrame = ns.AuraButton_InitializeBigDebuff
+		data.initializeFrame = ns.AuraButton_GetInitializer(36, 36, 12, 14, false, true, false, "ANCHOR_RIGHT", 0, 4)
 	else
-		data.initializeFrame = ns.AuraButton_InitializeBigBuff
+		data.initializeFrame = ns.AuraButton_GetInitializer(36, 36, 12, 14, true, false, false, "ANCHOR_RIGHT", 0, 4)
 	end 
 	return element:AddGroup(filter, data)
 end
