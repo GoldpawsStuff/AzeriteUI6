@@ -57,7 +57,7 @@ Setup the primary action bar as the default AzeriteUI layout:
   - ✅ Focus *(Not in Classic Era)*  
   - 🔳 Boss Frames  
   - 🔳 Party Frames   
-  - 🔳 Raid  
+  - 🔳 Raid Frames  
   - 🔁 Arena Enemy / BG Flag Carrier  
 - 🔁 ActionBars  
   - ✅ Primary Bar  
@@ -87,7 +87,7 @@ Setup the primary action bar as the default AzeriteUI layout:
   - ✅ Exit Flight Button  
 - 🔁 Chat Commands  
   - ✅ ActionBar toggles  
-  - 🔳 UnitFrame toggles  
+  - 🔁 UnitFrame toggles  
   - ✅ Full positions reset ***/resetpositions***  
   - ✅ Full settings reset ***/resetsettings***  
 - ✅ Explorer Mode  
