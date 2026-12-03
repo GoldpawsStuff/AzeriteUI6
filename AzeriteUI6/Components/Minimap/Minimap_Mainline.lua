@@ -413,14 +413,6 @@ local HideTooltip = function(self)
 	GameTooltip:Hide()
 end
 
--- Will this taint or create other problems now?
-local Minimap_OnMouseUp = function(self, button)
-	if (button == "MiddleButton") then
-		MenuUtil.CreateContextMenu(self, MinimapCluster.Tracking.Button.menuGenerator)
-		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON, "SFX")
-	end
-end
-
 -- Force MinimapContainer back to the "header off" layout.
 -- Death (and the subsequent ghost / release path) can re-apply EditMode settings
 -- or call SetHeaderUnderneath after our initial hook, shifting the map down inside the cluster.
@@ -432,6 +424,50 @@ local Minimap_ForceUpdateLayout = function()
 	-- Re-anchor the container itself so it cannot stay in the "underneath" position
 	MinimapCluster.MinimapContainer:ClearAllPoints()
 	MinimapCluster.MinimapContainer:SetPoint("TOP", MinimapCluster, "TOP", 10, -30)
+end
+
+-- Generate and position a tracking menu, or close the existing one.
+-- *MenuUtil only ever shows ONE menu, we can't make ours unique or save it.
+local Minimap_OnClick = function(owner, button)
+	if (button ~= "MiddleButton") then return end
+
+	local manager = Menu.GetManager()
+	if (not manager) then return end
+
+	if (manager:IsAnyMenuOpen()) then
+		return manager:CloseMenus()
+	end
+
+	local menu = MenuUtil.CreateContextMenu(owner, MinimapCluster.Tracking.Button.menuGenerator)
+	if (not menu) then return end
+
+	local x, y = owner:GetCenter()
+	local w, h = GetScreenWidth(), GetScreenHeight()
+	local h1, h2, v1, v2, xOffset, yOffset
+
+	if (y > h/2) then
+		v1 = "TOP"
+		v2 = "BOTTOM"
+		yOffset = 24
+	else
+		v1 = "BOTTOM"
+		v2 = "TOP"
+		yOffset = -24
+	end
+	if (x > w/2) then
+		h1 = "RIGHT"
+		h2 = "LEFT"
+		xOffset = 24
+	else
+		h1 = "LEFT"
+		h2 = "RIGHT"
+		xOffset = -24
+	end
+
+	menu:ClearAllPoints()
+	menu:SetPoint(v1..h1, owner, v2..h2, xOffset, yOffset)
+
+	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON, "SFX")
 end
 
 MinimapModule.StyleQueueButton = function(self)
@@ -532,6 +568,15 @@ MinimapModule.StyleMinimap = function(self)
 		end
 	end
 
+	-- Retail / Forever
+	local contextMenuClicker = CreateFrame("Button", nil, Minimap)
+	contextMenuClicker:SetAllPoints(Minimap)
+	contextMenuClicker:SetFrameLevel(Minimap:GetFrameLevel() + 1)
+	contextMenuClicker:EnableMouse(true)
+	contextMenuClicker:RegisterForClicks("MiddleButtonUp")
+	contextMenuClicker:SetPassThroughButtons("LeftButton", "RightButton", "Button4", "Button5")
+	contextMenuClicker:SetScript("OnClick", Minimap_OnClick)
+
 	-- Style the queue button
 	self:StyleQueueButton()
 
@@ -598,10 +643,6 @@ MinimapModule.StyleMinimap = function(self)
 		safecall(Minimap, "SetArchBlobOutsideAlpha", 0)
 		safecall(Minimap, "SetTaskBlobOutsideAlpha", 0)
 	end
-
-	-- add the tracking menu on middle-click
-	-- *does this taint? seems dodgy
-	Minimap:HookScript("OnMouseUp", Minimap_OnMouseUp)
 
 	Minimap_ForceUpdateLayout()
 
@@ -973,13 +1014,13 @@ MinimapModule.RefreshConfig = function(self)
 	self:UpdateSettings()
 end
 
-MinimapModule.OnEnable = function(self)
-	self:StyleMinimap()
-end
-
 MinimapModule.OnInitialize = function(self)
 	self.db = ns.db:RegisterNamespace("Minimap", defaults)
 	self.db.RegisterCallback(self, "OnProfileChanged", "RefreshConfig")
 	self.db.RegisterCallback(self, "OnProfileCopied", "RefreshConfig")
 	self.db.RegisterCallback(self, "OnProfileReset", "RefreshConfig")
+end
+
+MinimapModule.OnEnable = function(self)
+	self:StyleMinimap()
 end
