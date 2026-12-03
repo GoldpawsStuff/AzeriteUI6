@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] 2026-12-03
 ### Added
-- Officially added Arena Enemy Frames, or Battleground Flag/Orb Carrier Frames as they also function as. They contain very basic functionality, limited six slot aura display, an additional single aura CC display, a castbar, health- and power bars, class icons and player names. They are movable, scalable, and can be disabled in the `/az` options menu under `Arena Enemies` in most Game Flavors, or `Flag Carriers` in Forever and Classic Era.
+- Officially added Arena Enemy Frames, or Battleground Flag/Orb Carrier Frames as they also function as. They contain very basic functionality, limited six slot aura display, an additional single aura CC display, a castbar, health- and power bars, class icons and player names. They are movable, scalable, and can be disabled in the `/az` options menu under `Arena Enemies` in most Game Flavors, or `Flag Carriers` in Forever and Classic Era. More in-depth settings like enabled elements, position of the auras and so on are coming later.
 
 ## [1.0.52-Release] 2026-12-01
 ### Added
