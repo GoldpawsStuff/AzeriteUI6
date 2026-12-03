@@ -151,7 +151,6 @@ local Mail_OnLeave = function(self)
 	GameTooltip:Hide()
 end
 
-
 local GetTrackingCount = function()
 	if C_Minimap and C_Minimap.GetNumTrackingTypes then
 		return C_Minimap.GetNumTrackingTypes()
