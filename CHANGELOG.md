@@ -4,9 +4,12 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [1.0.53-Release] 2026-12-03
+## [1.0.54-Release] 2026-12-03
 ### Added
 - Officially added Arena Enemy Frames, or Battleground Flag/Orb Carrier Frames as they also function as. They contain very basic functionality, limited six slot aura display, an additional single aura CC display, a castbar, health- and power bars, class icons and player names. They are movable, scalable, and can be disabled in the `/az` options menu under `Arena Enemies` in most Game Flavors, or `Flag Carriers` in Forever and Classic Era. More in-depth settings like enabled elements, position of the auras and so on are coming later.
+
+### Fixed
+- The floating player debuff display once again has colored borders. 
 
 ## [1.0.52-Release] 2026-12-01
 ### Added

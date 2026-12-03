@@ -100,7 +100,7 @@ local style = function(self)
 
 	-- Debuffs
 	debuffs:AddGroup("HARMFUL", {
-		initializeFrame = ns.AuraButton_GetInitializer(30, 30, 11, 12, false, false, false, "ANCHOR_BOTTOMLEFT", 0, -4)
+		initializeFrame = ns.AuraButton_GetInitializer(30, 30, 11, 12, false, true, false, "ANCHOR_BOTTOMLEFT", 0, -4)
 	})
 
 	self.Buffs = buffs
