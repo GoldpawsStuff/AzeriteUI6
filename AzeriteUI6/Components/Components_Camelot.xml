@@ -49,7 +49,6 @@
 	<Script file="UnitFrames\NamePlates_Mainline.lua"/>
 	<!--<Script file="UnitFrames\Party.lua"/>-->
 	<!--<Script file="UnitFrames\Raid.lua"/>-->
-	<!--<Script file="UnitFrames\ArenaPrep.lua"/>-->
 	<Script file="UnitFrames\ArenaEnemy.lua"/>
 
 </Ui>

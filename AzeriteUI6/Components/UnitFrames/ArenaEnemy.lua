@@ -311,7 +311,6 @@ local Health_PostUpdateColor = function(element, unit, color)
 end
 
 -- Style function
--- Styling is intentionally minimal here — I'll expand this later.
 local style = function(self, unit)
 
 	-- Basic secure frame setup
@@ -619,6 +618,20 @@ local style = function(self, unit)
 		self.Auras = auras
 		self.Auras.SetGroupIndex = Auras_SetGroupIndex
 		self.AurasCC = aurasCC
+	end
+
+	-- Called when prep starts (and when the frame is force-shown)
+	self.PreUpdate = function(self, event)
+		if (event == "ARENA_PREP_OPPONENT_SPECIALIZATIONS") then
+			-- Can't really think of anything?
+		end
+	end
+
+	-- Called when prep ends / real unit appears
+	self.PostUpdate = function(self, event)
+		if (event == "ARENA_OPPONENT_UPDATE") then
+			-- Nope. Can't think of anything here.
+		end
 	end
 
 	-- Optional: keep a reference so dummy mode can force updates
