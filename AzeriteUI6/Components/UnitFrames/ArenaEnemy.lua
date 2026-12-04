@@ -405,7 +405,7 @@ local style = function(self, unit)
 	self.Power = power
 	self.Power.Backdrop = powerBg
 
-	-- Name
+	-- Unit Name
 	--------------------------------------------
 	local name = overlay:CreateFontString(nil, "OVERLAY")
 	name:SetPoint("RIGHT", -82, 13)
@@ -418,6 +418,15 @@ local style = function(self, unit)
 	self:Tag(name, "[name]")
 	
 	self.Name = name
+
+	-- RaidTarget Indicator
+	--------------------------------------------
+	local raidTargetIndicator = overlay:CreateTexture(nil, "OVERLAY", nil, 2)
+	raidTargetIndicator:SetSize(24, 24)
+	raidTargetIndicator:SetPoint("LEFT", self.Name, "RIGHT", 0, 0)
+	raidTargetIndicator:SetTexture(GetMedia("raid_target_icons_small"))
+
+	self.RaidTargetIndicator = raidTargetIndicator
 
 	-- Portrait
 	--------------------------------------------

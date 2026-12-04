@@ -434,9 +434,18 @@ local style = function(self, unit)
 	name:SetJustifyH("RIGHT")
 	name:SetJustifyV("TOP")
 
-	self:Tag(name, "[azui:name(24)]")
+	self:Tag(name, "[azui:name(24)][azui:level(false,true)]")
 
 	self.Name = name
+
+	-- RaidTarget Indicator
+	--------------------------------------------
+	local raidTargetIndicator = overlay:CreateTexture(nil, "OVERLAY", nil, 2)
+	raidTargetIndicator:SetSize(24, 24)
+	raidTargetIndicator:SetPoint("LEFT", self.Name, "RIGHT", 0, 0)
+	raidTargetIndicator:SetTexture(GetMedia("raid_target_icons_small"))
+
+	self.RaidTargetIndicator = raidTargetIndicator
 
 	-- CombatFeedback
 	--------------------------------------------
