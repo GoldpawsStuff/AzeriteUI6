@@ -145,3 +145,6 @@ L["Use class coloring for friendly Player Names"] = true
 L["Use reaction coloring for NPC Names"] = true
 L["Which button to start the ZigZag pattern from"] = true
 L["ZigZag"] = true -- ActionBar layout option
+
+L["Encounter Boss Unit Frames"] = true
+L["Encounter Bosses"] = true

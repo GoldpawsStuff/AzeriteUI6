@@ -710,7 +710,6 @@ Arena.UpdateSettings = function(self)
 			end
 		end
 	end
-
 end
 
 -- This is called by the addon on full profile changes,
@@ -762,11 +761,6 @@ Arena.OnEnable = function(self)
 			-- It's gotten increasingly hard to track a cast or update a castbar,
 			-- and oUF have restricted external access to a lot of information.
 			frames[i].Castbar:HookScript("OnUpdate", Castbar_OnUpdate) -- hook it after creation
-
-			-- Apply dummy override immediately if requested
-			--if (USE_DUMMY_FRAMES) then
-			--	ApplyDummyState(frame, true)
-			--end
 		end
 
 		local SetScale = anchor.SetScale

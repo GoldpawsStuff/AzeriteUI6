@@ -41,8 +41,9 @@
 	<Script file="UnitFrames\Pet.lua"/>
 	<Script file="UnitFrames\Target.lua"/>
 	<Script file="UnitFrames\ToT.lua"/>
-	<Script file="UnitFrames\NamePlates_Classic.lua"/>
 	<!--<Script file="UnitFrames\Party.lua"/>-->
 	<!--<Script file="UnitFrames\Raid.lua"/>-->
+	<Script file="UnitFrames\Boss.lua"/>
+	<Script file="UnitFrames\NamePlates_Classic.lua"/>
 
 </Ui>
