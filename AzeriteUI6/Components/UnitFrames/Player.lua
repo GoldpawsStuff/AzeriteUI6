@@ -418,6 +418,24 @@ local Power_UpdateColor = function(self, event, unit)
 	end
 end
 
+local UnitFrame_OnEnter = function(self)
+	if (GameTooltip:IsForbidden()) then return end
+
+	local unit = self.__unit or self:GetAttribute("unit")
+	if (not unit or not UnitExists(unit)) then return end
+
+	GameTooltip_SetDefaultAnchor(GameTooltip, self)
+
+	if (GameTooltip:SetUnit(unit)) then
+		GameTooltip:Show()
+	end
+end
+
+local UnitFrame_OnLeave = function(self)
+	if (GameTooltip:IsForbidden()) then return end
+	GameTooltip:Hide()
+end
+
 local UnitFrame_PostUpdate = function(self, event, unit, ...)
 	self.Power:ForceUpdate()
 	self.Power.Lights:SetShown(ns.IsSnowing())
@@ -447,8 +465,14 @@ local style = function(self, unit)
 	self:SetSize(560, 180)
 	self:SetHitRectInsets(0, 0, 30, -2)
 	self:SetFrameLevel(self:GetFrameLevel() + 10)
-	self:SetAllParentPoints()
-	self:RegisterMouseScripts()
+	self:RegisterForClicks("AnyUp")
+	self:EnableMouse(true)
+	self:SetScript("OnEnter", UnitFrame_OnEnter)
+	self:SetScript("OnLeave", UnitFrame_OnLeave)
+
+	if (not ns.WoWMainline and not ns.WoWCamelot) then
+		self:SetAllParentPoints(UIParent)
+	end
 
 	-- Frame for font Overlays
 	local overlay = CreateFrame("Frame", nil, self)
@@ -965,7 +989,7 @@ Player.OnEnable = function(self)
 
 		local frame = self:Spawn("player", "AzeriteUnitFramePlayer")
 		frame:SetScale(.9)
-		frame:SetPoint("BOTTOMLEFT", 46/.9, 100/.9) -- scaled coords
+		frame:SetPointScaledToParent("BOTTOMLEFT", 46, 100)
 
 		Player.frame = frame
 

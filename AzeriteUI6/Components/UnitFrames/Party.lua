@@ -77,7 +77,7 @@ Party.OnEnable = function(self)
 --		end
 --
 --		frame:SetScale(.9)
---		frame:SetPoint("BOTTOMLEFT", 46/.9, 100/.9) -- scaled coords
+--		frame:SetPointScaledToParent("BOTTOMLEFT", 46, 100) -- scaled coords
 --
 --		Player.frame = frame
 --

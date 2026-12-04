@@ -54,6 +54,24 @@ local TargetHighlight_PostUpdate = function(self, event, unit, ...)
 	end
 end
 
+local UnitFrame_OnEnter = function(self)
+	if (GameTooltip:IsForbidden()) then return end
+
+	local unit = self.__unit or self:GetAttribute("unit")
+	if (not unit or not UnitExists(unit)) then return end
+
+	GameTooltip_SetDefaultAnchor(GameTooltip, self)
+
+	if (GameTooltip:SetUnit(unit)) then
+		GameTooltip:Show()
+	end
+end
+
+local UnitFrame_OnLeave = function(self)
+	if (GameTooltip:IsForbidden()) then return end
+	GameTooltip:Hide()
+end
+
 local UnitFrame_OnEvent = function(self, event, unit, ...)
 	if (unit and unit ~= self.__unit) then return end
 
@@ -66,7 +84,14 @@ local style = function(self, unit)
 	self:SetSize(136, 47)
 	self:SetFrameLevel(self:GetFrameLevel() + 20)
 	self:SetAllParentPoints()
-	self:RegisterMouseScripts()
+	self:RegisterForClicks("AnyUp")
+	self:EnableMouse(true)
+	self:SetScript("OnEnter", UnitFrame_OnEnter)
+	self:SetScript("OnLeave", UnitFrame_OnLeave)
+
+	if (not ns.WoWMainline and not ns.WoWCamelot) then
+		self:SetAllParentPoints(UIParent)
+	end
 
 	-- Frame for font Overlays
 	local overlay = CreateFrame("Frame", nil, self)
@@ -241,7 +266,7 @@ Focus.OnEnable = function(self)
 
 		local frame = self:Spawn("focus", "AzeriteUnitFrameFocus")
 		frame:SetScale(.9)
-		frame:SetPoint("BOTTOMLEFT", 196/.9, 247/.9)
+		frame:SetPointScaledToParent("BOTTOMLEFT", 196, 247)
 
 		Focus.frame = frame
 

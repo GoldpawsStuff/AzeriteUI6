@@ -68,7 +68,7 @@ MainActionBarMod.GetBar = function(self)
 	if (not self.Bar) then 
 		local bar = ns.ActionBar:Create(1, self.db.profile, "AZUI6_ActionBar1")
 		bar:SetScale(.9) -- default scale
-		bar:SetPoint("BOTTOMLEFT", 60/.9, 42/.9) -- default position
+		bar:SetPointScaledToParent("BOTTOMLEFT", 60, 42) -- default position
 
 		-- Overwrite some default methods with our own
 		--for name,method in pairs(MainActionBar) do

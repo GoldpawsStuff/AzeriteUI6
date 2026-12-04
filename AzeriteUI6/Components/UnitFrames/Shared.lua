@@ -30,34 +30,20 @@ local oUF = ns.oUF or oUF
 local GetFont = ns.GetFont
 local GetMedia = ns.GetMedia
 
+-- Set the tooltip anchor with blizzard's highly illogical anchor point names.
+--
+-- 	ANCHOR_TOPLEFT 		Above the icon, growing right
+-- 	ANCHOR_TOP			Centered above
+-- 	ANCHOR_TOPRIGHT		Above, aligned to the icon's right edge
+-- 	ANCHOR_RIGHT		Up and to the right of the icon's top-right
+-- 	ANCHOR_BOTTOM		RIGHTBelow, growing right
+-- 	ANCHOR_BOTTOM		Centered below
+-- 	ANCHOR_BOTTOMLEFT	Below and to the left
+-- 	ANCHOR_LEFT			Up and to the left
+-- 	ANCHOR_CURSOR		At the mouse
+
 -- Auras
 -----------------------------------------
-local whitelist = {
-	buffs = {}, -- General whitelisted buffs on anybody
-	debuffs = {}, -- General whitelisted debuffs on anybody
-	playerbuffs = {}, -- Whitelisted buffs on the Player unit frame
-	playerdebuffs = {}, -- Whitelisted debuffs on the Player unit frame
-	targetbuffs = {}, -- Whitelisted buffs on the Target unit frame
-	targetdebuffs = {}, -- Whitelisted debuffs on the Target unit frame
-	nameplateccs = {}, -- Whitelisted CC on the nameplates
-	nameplatebuffs = {}, -- Whitelisted self buffs on the nameplates
-	nameplatedebuffs = {} -- Whitelisted debuffs on the nameplates
-}
-
-local cache, list = {}, {}
-
-local clear = function()
-	for i in next,cache do
-		cache[i] = nil
-	end
-end
-
-local copy = function(source)
-	for auraID in next,source do
-		cache[auraID] = true
-	end
-end
-
 local Auras_CreateFourSlice = function(button, showWhenHarmful, showWhenHelpful)
 
 	local edge = 12
@@ -141,18 +127,6 @@ local Auras_CreateFourSlice = function(button, showWhenHarmful, showWhenHelpful)
 	button.DispelRing = ring
 end
 
--- Set the tooltip anchor with blizzard's highly illogical anchor point names.
--- 	
--- 	ANCHOR_TOPLEFT 		Above the icon, growing right
--- 	ANCHOR_TOP			Centered above
--- 	ANCHOR_TOPRIGHT		Above, aligned to the icon's right edge
--- 	ANCHOR_RIGHT		Up and to the right of the icon's top-right
--- 	ANCHOR_BOTTOM		RIGHTBelow, growing right
--- 	ANCHOR_BOTTOM		Centered below
--- 	ANCHOR_BOTTOMLEFT	Below and to the left 
--- 	ANCHOR_LEFT			Up and to the left
--- 	ANCHOR_CURSOR		At the mouse
--- 	
 ns.AuraButton_GetInitializer = function(width, height, countSize, timeSize, allowCancel, colorHarmful, colorHelpful, anchor, offsetX, offsetY, centerTime)
 	return function(button)
 		local icon = button:CreateTexture(nil, "BORDER")
@@ -275,25 +249,6 @@ ns.AuraButton_GetInitializerCircular = function(width, height, countSize, timeSi
 	end
 end
 
--- Generates a sorted list of whitelisted auras by keywords, with no duplicates
--- *accepted keywords are the whitelist table indices
-ns.GetAuraWhitelistByKeywords = function(...)
-	clear()
-	for i = 1,select("#", ...) do
-		local key = select(i, ...)
-		local source = whitelist[(string.lower(key))]
-		if (source) then
-			copy(source)
-		end
-	end
-	for i in next,list do list[i] = nil end
-	for auraID in next,cache do
-		list[#list + 1] = auraID
-	end
-	table.sort(list)
-	return unpack(list)
-end
-
 -- Note that we still need to replace this method because of our  
 -- slightly adjusted threat coloring which is incompatible with secret values.
 ns.Health_UpdateColor = function(self, event, unit)
@@ -345,44 +300,49 @@ ns.Health_UpdateColor = function(self, event, unit)
 	end
 end
 
--- oUF Scripts
+-- Too many restrictions to bother
 -----------------------------------------
-local UnitFrame_OnEnter = function(self)
-	if (GameTooltip:IsForbidden()) then return end
+local whitelist = {
+	buffs = {}, -- General whitelisted buffs on anybody
+	debuffs = {}, -- General whitelisted debuffs on anybody
+	playerbuffs = {}, -- Whitelisted buffs on the Player unit frame
+	playerdebuffs = {}, -- Whitelisted debuffs on the Player unit frame
+	targetbuffs = {}, -- Whitelisted buffs on the Target unit frame
+	targetdebuffs = {}, -- Whitelisted debuffs on the Target unit frame
+	nameplateccs = {}, -- Whitelisted CC on the nameplates
+	nameplatebuffs = {}, -- Whitelisted self buffs on the nameplates
+	nameplatedebuffs = {} -- Whitelisted debuffs on the nameplates
+}
 
-	local unit = self.__unit or self:GetAttribute("unit")
-	if (not unit or not UnitExists(unit)) then return end
+local cache, list = {}, {}
 
-	GameTooltip_SetDefaultAnchor(GameTooltip, self)
-
-	if (GameTooltip:SetUnit(unit)) then
-		GameTooltip:Show()
+local clear = function()
+	for i in next,cache do
+		cache[i] = nil
 	end
 end
 
-local UnitFrame_OnLeave = function(self)
-	if (GameTooltip:IsForbidden()) then return end
-	GameTooltip:Hide()
-end
-
-local RegisterMouseScripts = function(self)
-	self:RegisterForClicks("AnyUp")
-	self:EnableMouse(true) -- this isn't automatic anymore?
-	self:SetScript("OnEnter", UnitFrame_OnEnter) 
-	self:SetScript("OnLeave", UnitFrame_OnLeave)
-end
-
-oUF:RegisterMetaFunction("RegisterMouseScripts", RegisterMouseScripts)
-
--- Classic oUF parents new frames to its own frame, 
--- but that frame hasn't had its points set.
--- This messes up our movable frame system.
-local SetAllParentPoints = function(self)
-	local parent = self:GetParent()
-	if (parent ~= UIParent) then
-		parent:ClearAllPoints()
-		parent:SetAllPoints(UIParent)
+local copy = function(source)
+	for auraID in next,source do
+		cache[auraID] = true
 	end
 end
 
-oUF:RegisterMetaFunction("SetAllParentPoints", SetAllParentPoints)
+-- Generates a sorted list of whitelisted auras by keywords, with no duplicates
+-- *accepted keywords are the whitelist table indices
+ns.GetAuraWhitelistByKeywords = function(...)
+	clear()
+	for i = 1,select("#", ...) do
+		local key = select(i, ...)
+		local source = whitelist[(string.lower(key))]
+		if (source) then
+			copy(source)
+		end
+	end
+	for i in next,list do list[i] = nil end
+	for auraID in next,cache do
+		list[#list + 1] = auraID
+	end
+	table.sort(list)
+	return unpack(list)
+end

@@ -30,7 +30,6 @@ local L = LibStub("AceLocale-3.0"):GetLocale((...))
 
 local NamePlates = ns:NewModule("NamePlates", nil, "LibMoreEvents-1.0", "LibMovableFrames-1.0")
 
-
 NamePlates.HasConflicts = function(self)
 	for _,addon in next,{
 		"AzeriteUI6", -- doh

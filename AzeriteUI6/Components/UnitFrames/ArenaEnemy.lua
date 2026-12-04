@@ -310,14 +310,38 @@ local Health_PostUpdateColor = function(element, unit, color)
 	end
 end
 
+local UnitFrame_OnEnter = function(self)
+	if (GameTooltip:IsForbidden()) then return end
+
+	local unit = self.__unit or self:GetAttribute("unit")
+	if (not unit or not UnitExists(unit)) then return end
+
+	GameTooltip_SetDefaultAnchor(GameTooltip, self)
+
+	if (GameTooltip:SetUnit(unit)) then
+		GameTooltip:Show()
+	end
+end
+
+local UnitFrame_OnLeave = function(self)
+	if (GameTooltip:IsForbidden()) then return end
+	GameTooltip:Hide()
+end
+
 -- Style function
 local style = function(self, unit)
 
 	-- Basic secure frame setup
 	self:SetSize(210, 86)
 	self:SetFrameLevel(self:GetFrameLevel() + 10)
-	self:SetAllParentPoints()
-	self:RegisterMouseScripts()
+	self:RegisterForClicks("AnyUp")
+	self:EnableMouse(true)
+	self:SetScript("OnEnter", UnitFrame_OnEnter)
+	self:SetScript("OnLeave", UnitFrame_OnLeave)
+
+	if (not ns.WoWMainline and not ns.WoWCamelot) then
+		self:SetAllParentPoints(UIParent)
+	end
 
 	-- Frame for font Overlays
 	local overlay = CreateFrame("Frame", nil, self)
@@ -717,7 +741,7 @@ Arena.OnEnable = function(self)
 
 		local anchor = CreateFrame("Frame", nil, UIParent)
 		anchor:SetSize(210, 86*5 + 12*4)
-		anchor:SetPoint("RIGHT", -60/.9, 0/.9)
+		anchor:SetPointScaledToParent("RIGHT", -60, 0)
 
 		local frames = {}
 		local previous

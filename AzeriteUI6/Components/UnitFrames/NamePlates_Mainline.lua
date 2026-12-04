@@ -462,8 +462,7 @@ local NamePlate = {
 
 		-- Only called automatically when shown, not hidden
 		self:PostUpdate(event, unit)
-	end,
-
+	end
 }
 
 local style = function(self, unit)

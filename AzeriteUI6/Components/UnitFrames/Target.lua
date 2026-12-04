@@ -599,6 +599,24 @@ local UnitFrame_PostUpdate = function(self, event, unit, ...)
 	TargetIndicator_Start(self)
 end
 
+local UnitFrame_OnEnter = function(self)
+	if (GameTooltip:IsForbidden()) then return end
+
+	local unit = self.__unit or self:GetAttribute("unit")
+	if (not unit or not UnitExists(unit)) then return end
+
+	GameTooltip_SetDefaultAnchor(GameTooltip, self)
+
+	if (GameTooltip:SetUnit(unit)) then
+		GameTooltip:Show()
+	end
+end
+
+local UnitFrame_OnLeave = function(self)
+	if (GameTooltip:IsForbidden()) then return end
+	GameTooltip:Hide()
+end
+
 -- Primarily needed to update orb/crystal visibilities
 local UnitFrame_OnEvent = function(self, event, unit, ...)
 	self.Power:ForceUpdate()
@@ -613,7 +631,14 @@ local style = function(self, unit)
 	self:SetHitRectInsets(0, 0, 0, 60)
 	self:SetFrameLevel(self:GetFrameLevel() + 10)
 	self:SetAllParentPoints()
-	self:RegisterMouseScripts()
+	self:RegisterForClicks("AnyUp")
+	self:EnableMouse(true)
+	self:SetScript("OnEnter", UnitFrame_OnEnter)
+	self:SetScript("OnLeave", UnitFrame_OnLeave)
+
+	if (not ns.WoWMainline and not ns.WoWCamelot) then
+		self:SetAllParentPoints(UIParent)
+	end
 
 	-- Frame for font Overlays
 	local overlay = CreateFrame("Frame", nil, self)
@@ -1081,7 +1106,7 @@ Target.OnEnable = function(self)
 
 		local frame = self:Spawn("target", "AzeriteUnitFrameTarget")
 		frame:SetScale(.9)
-		frame:SetPoint("TOPRIGHT", -40/.9, -40/.9)
+		frame:SetPointScaledToParent("TOPRIGHT", -40, -40)
 
 		Target.frame = frame
 

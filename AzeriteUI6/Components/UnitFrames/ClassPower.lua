@@ -559,7 +559,7 @@ ClassPower.OnEnable = function(self)
 
 		local frame = self:Spawn("player", "AzeriteUnitFrameClassPowerPlayer")
 		frame:SetScale(.9)
-		frame:SetPoint("CENTER", -223/.9, -84/.9)
+		frame:SetPointScaledToParent("CENTER", -223, -84)
 
 		ClassPower.frame = frame
 

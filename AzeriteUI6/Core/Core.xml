@@ -2,6 +2,7 @@
 
 	<Script file="API\Colors.lua"/>
 	<Script file="API\Fonts.lua"/>
+	<Script file="API\Frames.lua"/>
 	<Script file="API\Media.lua"/>
 	<Script file="API\Numbers.lua"/>
 	<Script file="API\Secrets.lua"/>

@@ -52,7 +52,7 @@ MultiBar1.GetBar = function(self)
 	if (not self.Bar) then 
 		local bar = ns.ActionBar:Create(2, self.db.profile, "AZUI6_ActionBar2")
 		bar:SetScale(.9) -- default scale
-		bar:SetPoint("BOTTOMLEFT", 680/.9, 42/.9) -- default position
+		bar:SetPointScaledToParent("BOTTOMLEFT", 680, 42) -- default position
 		bar:Update() -- update size and layout
 		self.Bar = bar
 	end

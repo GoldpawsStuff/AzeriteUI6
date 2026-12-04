@@ -481,7 +481,7 @@ PetBar.GetBar = function(self)
 		bar:SetScript("OnEvent", PetActionBar.OnEvent)
 
 		bar:SetScale(.9) -- default scale
-		bar:SetPoint("BOTTOM", 0, 220/.9) -- default position
+		bar:SetPointScaledToParent("BOTTOM", 0, 220) -- default position
 
 		bar:SetAttribute("UpdateVisibility", [[
 			local visibility = self:GetAttribute("visibility");
