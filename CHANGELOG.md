@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased][1.0.56-Alpha] 2026-12-04
+- Working on boss unit frames.
+
 ## [1.0.55-Release] 2026-12-04
 ### Fixed
 - Opening the Minimap context menu by `Middle Clicking` the mouse will no longer also Ping the Minimap to the great annoyance of group members. 
