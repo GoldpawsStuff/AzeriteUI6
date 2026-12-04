@@ -5,7 +5,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased][1.0.56-Alpha] 2026-12-04
-- Working on boss unit frames.
+### Added
+- Added basic Boss unit frames. 
 
 ## [1.0.55-Release] 2026-12-04
 ### Fixed

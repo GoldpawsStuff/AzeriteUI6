@@ -55,10 +55,11 @@ Setup the primary action bar as the default AzeriteUI layout:
   - ✅ Target  
   - ✅ Target of Target  
   - ✅ Focus *(Not in Classic Era)*  
-  - 🔳 Boss Frames  
   - 🔳 Party Frames   
   - 🔳 Raid Frames  
-  - 🔁 Arena Enemy / BG Flag Carrier  
+  - 🔁 Arena Enemy  
+  - 🔁 Boss Frames  
+  - ✅ Name Plates  
 - 🔁 ActionBars  
   - ✅ Primary Bar  
   - ✅ MultiBar 1  
