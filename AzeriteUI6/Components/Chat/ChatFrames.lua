@@ -34,7 +34,9 @@ local defaults = { profile = {
 	timeVisible = 6, -- our default 20, blizz default 120
 	timeFading = 3,
 	clearOnReload = true,
-	timeClearing = 1
+	timeClearing = 1,
+	timeClearingInitialLogin = 5,
+	timeClearingReload = 1
 }}
 
 -- Custom API locals
@@ -575,12 +577,13 @@ ChatFrames.OnEvent = function(self, event, ...)
 			end
 
 			if (self.db.profile.clearOnReload) then
-				local quiettime = GetTime() + self.db.profile.timeClearing
+				local quiettime = GetTime() + (isInitialLogin and self.db.profile.timeClearingInitialLogin or isReloadingUi and self.db.profile.timeClearingInitialLogin or 1)
+
 				CreateFrame("Frame"):SetScript("OnUpdate", function(self)
-					if (GetTime() > quiettime) then
+					local now = GetTime()
+					if (now > quiettime) then
 						self:Hide()
 						self:SetScript("OnUpdate", nil)
-						return
 					end
 					if (not IsControlKeyDown()) then
 						ChatFrame1:Clear()
