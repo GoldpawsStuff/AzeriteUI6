@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Made the Retail/Forever Nameplate Raid Target icons slightly smaller, as they were crazy massive. 
 - When at Exalted standing with a Faction in WoW Forever, the Minimap's Reputation display will now show the current Reputation, not the missing. 
 
+### Fixed
+- Mouse hover events on the Minimap should once again work. You'll see the tooltips for Quest Objectives again now. 
+
 ## [1.0.55-Release] 2026-12-04
 ### Fixed
 - Opening the Minimap context menu by `Middle Clicking` the mouse will no longer also Ping the Minimap to the great annoyance of group members. 

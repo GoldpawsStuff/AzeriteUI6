@@ -574,6 +574,7 @@ MinimapModule.StyleMinimap = function(self)
 	contextMenuClicker:SetFrameLevel(Minimap:GetFrameLevel() + 1)
 	contextMenuClicker:EnableMouse(true)
 	contextMenuClicker:RegisterForClicks("MiddleButtonUp")
+	contextMenuClicker:SetPropagateMouseMotion(true)
 	contextMenuClicker:SetPassThroughButtons("LeftButton", "RightButton", "Button4", "Button5")
 	contextMenuClicker:SetScript("OnClick", Minimap_OnClick)
 
