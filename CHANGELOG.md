@@ -9,11 +9,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Added basic Boss unit frames. 
 
 ### Changed
-- Made the Retail/Forever Nameplate Raid Target icons slightly smaller, as they were crazy massive. 
+- Slightly shrunk the Retail/Forever Nameplate Raid Target icons, as they were crazy massive. 
 - When at Exalted standing with a Faction in WoW Forever, the Minimap's Reputation display will now show the current Reputation, not the missing. 
 
 ### Fixed
-- Mouse hover events on the Minimap should once again work. You'll see the tooltips for Quest Objectives again now. 
+- You'll once again see the tooltips for Quest Objectives when hovering above them on the Minimap. 
 
 ## [1.0.55-Release] 2026-12-04
 ### Fixed
