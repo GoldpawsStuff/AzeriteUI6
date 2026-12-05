@@ -606,8 +606,8 @@ local style = function(self, unit)
 	self.TargetHighlight = targetHighlight
 
 	local raidTarget = self:CreateTexture(nil, "OVERLAY", nil, 1)
-	raidTarget:SetSize(48, 48)
-	raidTarget:SetPoint("BOTTOM", self, "TOP", 0, 16)
+	raidTarget:SetSize(32, 32) -- 48,48 is massive
+	raidTarget:SetPoint("BOTTOM", self, "TOP", 0, 8) -- 16 with 48,48
 	raidTarget:SetTexture(GetMedia("raid_target_icons"))
 	raidTarget:SetIgnoreParentAlpha(true)
 	raidTarget:SetIgnoreParentScale(true)

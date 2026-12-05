@@ -251,6 +251,7 @@ end
 
 -- Note that we still need to replace this method because of our  
 -- slightly adjusted threat coloring which is incompatible with secret values.
+-- *don't tap color friendlies!
 ns.Health_UpdateColor = function(self, event, unit)
 	if(not unit or self.__unit ~= unit) then return end
 	local element = self.Health

@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Added
 - Added basic Boss unit frames. 
 
+### Changed
+- Made the Retail/Forever Nameplate Raid Target icons slightly smaller, as they were crazy massive. 
+- When at Exalted standing with a Faction in WoW Forever, the Minimap's Reputation display will now show the current Reputation, not the missing. 
+
 ## [1.0.55-Release] 2026-12-04
 ### Fixed
 - Opening the Minimap context menu by `Middle Clicking` the mouse will no longer also Ping the Minimap to the great annoyance of group members. 

@@ -823,14 +823,23 @@ MinimapModule.UpdateReputation = function(self, event, ...)
 	self.XP:SetStatusBarColor(r, g, b)
 	self.XP.Rested:Hide()
 
-	self.XP.Value:SetFormattedText("%s", ns.AbbreviateNumbers(info.max - info.value))
-	self.XP.Description:SetFormattedText(info.standingNext and string.format("to %s", info.standingNext) or info.standingText)
+	if (info.standingNext and info.standingNext ~= info.standingText) then
+		self.XP.Value:SetFormattedText("%s", ns.AbbreviateNumbers(info.max - info.value))
+		self.XP.Description:SetFormattedText(info.standingNext and string.format("to %s", info.standingNext))
+	else
+		self.XP.Value:SetFormattedText("%s", ns.AbbreviateNumbers(info.value))
+		self.XP.Description:SetFormattedText(info.standingText)
+	end
 	self.XP.Value:SetTextColor(r, g, b)
 	self.Badge.Value:SetTextColor(r, g, b) -- might need to brighten this up
 
 	local perc = math.floor(info.value/info.max*100)
 	if (perc > 0) then
-		self.Badge.Value:SetFormattedText("%.0f", perc)
+		if (ns.WoWCamelot and info.standingID == 8 and info.value >= 999 and info.max == 1000) then
+			self.Badge.Value:SetText("|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:16:16|t")
+		else
+			self.Badge.Value:SetFormattedText("%.0f", perc)
+		end
 	else
 		self.Badge.Value:SetText("*")
 	end
