@@ -306,7 +306,7 @@ local NamePlate = {
 			self.onlyShowNPCName = self.isFriendlyNPC and not self.isPriorityUnit and toboolean(db.nameplateShowOnlyNameForFriendlyNPCUnits)
 
 			-- for some reason, this doesn't work?
-			self.shouldClassColor = (self.isEnemyPlayer and toboolen(db.nameplateShowClassColor)) or (self.isFriendlyPlayer and toboolean(db.nameplateShowFriendlyClassColor))
+			self.shouldClassColor = (self.isEnemyPlayer and toboolean(db.nameplateShowClassColor)) or (self.isFriendlyPlayer and toboolean(db.nameplateShowFriendlyClassColor))
 
 			self.shouldClassColorFriendlyPlayerName = toboolean(db.nameplateUseClassColorForFriendlyPlayerUnitNames)
 			self.shouldClassColorNPCName = toboolean(db.nameplateUseReactionColorForFriendlyNPCUnitNames)
