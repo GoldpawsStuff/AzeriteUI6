@@ -26,8 +26,6 @@
 local addonName, ns = ...
 local oUF = ns.oUF or oUF
 
---do return end
-
 local L = LibStub("AceLocale-3.0"):GetLocale((...))
 
 local NamePlates = ns:NewModule("NamePlates", nil, "LibMoreEvents-1.0", "AceTimer-3.0")
@@ -289,6 +287,89 @@ local NamePlate = {
 		end
 	end,
 
+	UpdateUnitFlags = function(self, event, unit, ...)
+		unit = unit or self.__unit
+
+		if (unit and UnitExists(unit)) then
+			local db = NamePlates.db.profile
+
+			self.isPriorityUnit = self.isTarget or self.isFocus or self.isSoftInteract or self.isSoftEnemy or self.isSoftFriend
+
+			self.isPlayer = UnitIsPlayer(unit)
+			self.isHostile = UnitCanAttack("player", unit)
+			self.isEnemyPlayer = self.isPlayer and self.isHostile
+			self.isFriendlyPlayer = (self.isPlayer or UnitInPartyIsAI(unit)) and not self.isHostile
+			self.isFriendlyNPC = not self.isPlayer and not self.isHostile
+			self.isHostileNPC = not self.isPlayer and self.isHostile
+
+			self.onlyShowName = self.isFriendlyPlayer and not self.isPriorityUnit and toboolean(db.nameplateShowOnlyNameForFriendlyPlayerUnits)
+			self.onlyShowNPCName = self.isFriendlyNPC and not self.isPriorityUnit and toboolean(db.nameplateShowOnlyNameForFriendlyNPCUnits)
+
+			-- for some reason, this doesn't work?
+			self.shouldClassColor = (self.isEnemyPlayer and toboolen(db.nameplateShowClassColor)) or (self.isFriendlyPlayer and toboolean(db.nameplateShowFriendlyClassColor))
+
+			self.shouldClassColorFriendlyPlayerName = toboolean(db.nameplateUseClassColorForFriendlyPlayerUnitNames)
+			self.shouldClassColorNPCName = toboolean(db.nameplateUseReactionColorForFriendlyNPCUnitNames)
+
+		else
+			self.isPriorityUnit = nil
+
+			self.isPlayer = nil
+			self.isHostile = nil
+			self.isEnemyPlayer = nil
+			self.isFriendlyPlayer = nil
+			self.isFriendlyNPC = nil
+			self.isHostileNPC = nil
+
+			self.onlyShowName = nil
+			self.onlyShowNPCName = nil
+
+			self.shouldClassColor = nil
+			self.shouldClassColorFriendlyPlayerName = nil
+			self.shouldClassColorNPCName = nil
+		end
+	end,
+
+	UpdateHealthColor = function(self, event, unit, ...)
+		if (unit ~= self.__unit) then return end
+
+		self.Health.colorClass = self.shouldClassColor
+		self.Health.UpdateColor(self, event, unit, ...)
+	end,
+
+	UpdateNameColor = function(self, event, unit, ...)
+		if (unit ~= self.__unit) then return end
+
+		-- Update name coloring when only showing names,
+		-- revert to standard white coloring otherwise.
+		if (self.onlyShowName and self.shouldClassColorFriendlyPlayerName) then
+
+			local color
+			local _, class = UnitClass(unit)
+
+			if (issecretvalue(class)) then
+				-- BUG: we can't use custom colors if the class is secret
+				-- https://github.com/oUF-wow/oUF/issues/873
+				color = C_ClassColor.GetClassColor(class)
+			else
+				color = self.colors.class[class]
+			end
+			if (color) then
+				self.Name:SetTextColor(color:GetRGB())
+			else
+				self.Name:SetTextColor(self.colors.highlight:GetRGB())
+			end
+		elseif (self.onlyShowNPCName and self.shouldClassColorNPCName) then
+			if (UnitReaction(unit, "player")) then
+				self.Name:SetTextColor(self.colors.reaction[UnitReaction(unit, "player")]:GetRGB())
+			else
+				self.Name:SetTextColor(self.colors.highlight:GetRGB())
+			end
+		else
+			self.Name:SetTextColor(self.colors.highlight:GetRGB())
+		end
+	end,
+
 	-- Update scale to match unitframe
 	UpdateScale = function(self)
 		self:SetScale(GetNamePlateScale() or 1)
@@ -325,30 +406,17 @@ local NamePlate = {
 
 	-- Update visibility and elements based on CVar changes
 	-- *todo: update on faction changes / quest mobs becoming attackable
-	PostUpdateElements = function(self, event, unit)
+	PostUpdateElements = function(self, event, unit, ...)
 		unit = unit or self.__unit
 
+		self:UpdateScale()
+		self:UpdateUnitFlags(event, unit, ...)
+
+		-- Element visibility
 		local db = NamePlates.db.profile
+		if (self.onlyShowName or self.onlyShowNPCName) then
+			local scaleMultipler = tonumber(db.nameplateShowOnlyNameScaleMultipler) or defaults.profile.nameplateShowOnlyNameScaleMultipler
 
-		local isPlayer = UnitIsPlayer(unit)
-		local isHostile = UnitCanAttack("player", unit)
-		local isEnemyPlayer = isPlayer and isHostile
-		local isFriendlyPlayer = (isPlayer or UnitInPartyIsAI(unit)) and not isHostile
-		local isFriendlyNPC = not isPlayer and not isHostile
-		local isHostileNPC = not isPlayer and isHostile
-
-		local isPriorityUnit = self.isTarget or self.isFocus or self.isSoftInteract or self.isSoftEnemy or self.isSoftFriend
-
-		local onlyShowName = isFriendlyPlayer and not isPriorityUnit and toboolean(db.nameplateShowOnlyNameForFriendlyPlayerUnits)
-		local onlyShowNPCName = isFriendlyNPC and not isPriorityUnit and toboolean(db.nameplateShowOnlyNameForFriendlyNPCUnits)
-		local scaleMultipler = tonumber(db.nameplateShowOnlyNameScaleMultipler) or defaults.profile.nameplateShowOnlyNameScaleMultipler
-
-		local shouldClassColorName = toboolean(db.nameplateUseClassColorForFriendlyPlayerUnitNames)
-		local shouldClassColorNPCName = toboolean(db.nameplateUseReactionColorForFriendlyNPCUnitNames)
-
-		local shouldHideBuffs, shouldHideDebuffs, shouldHideCC
-
-		if (onlyShowName or onlyShowNPCName) then
 			self.Name:SetAlpha(1)
 			self.Name:SetScale(scaleMultipler)
 			self.Away:SetScale(scaleMultipler)
@@ -371,17 +439,17 @@ local NamePlate = {
 			self.Health:Show()
 			self.Classification:Show()
 
-			if (isEnemyPlayer) then
+			if (self.isEnemyPlayer) then
 				self.AurasHarmful:SetShown(db.nameplateEnemyPlayerAuraDisplayDebuffs)
 				self.AurasHelpful:SetShown(db.nameplateEnemyPlayerAuraDisplayBuffs)
 				self.AurasCC:SetShown(db.nameplateEnemyPlayerAuraDisplayLossOfControl)
 
-			elseif (isFriendlyPlayer) then
+			elseif (self.isFriendlyPlayer) then
 				self.AurasHarmful:SetShown(db.nameplateFriendlyPlayerAuraDisplayBuffs)
 				self.AurasHelpful:SetShown(db.nameplateFriendlyPlayerAuraDisplayDebuffs)
 				self.AurasCC:SetShown(db.nameplateFriendlyPlayerAuraDisplayLossOfControl)
 
-			elseif (isHostileNPC) then
+			elseif (self.isHostileNPC) then
 				self.AurasHarmful:SetShown(db.nameplateEnemyNpcAuraDisplayBuffs)
 				self.AurasHelpful:SetShown(db.nameplateEnemyNpcAuraDisplayDebuffs)
 				self.AurasCC:SetShown(db.nameplateEnemyNpcAuraDisplayCrowdControl)
@@ -395,40 +463,15 @@ local NamePlate = {
 			self:EnableElement("Castbar")
 		end
 
-		-- Update name coloring
-		if (onlyShowName and shouldClassColorName) then
-			local color
-			local _, class = UnitClass(unit)
-			if(issecretvalue(class)) then
-				-- BUG: we can't use custom colors if the class is secret
-				-- https://github.com/oUF-wow/oUF/issues/873
-				color = C_ClassColor.GetClassColor(class)
-			else
-				color = self.colors.class[class]
-			end
-			if (color) then
-				self.Name:SetTextColor(color:GetRGB())
-			else
-				self.Name:SetTextColor(self.colors.highlight:GetRGB())
-			end
-		elseif (onlyShowNPCName and shouldClassColorNPCName) then
-			if (UnitReaction(unit, "player")) then 
-				self.Name:SetTextColor(self.colors.reaction[UnitReaction(unit, "player")]:GetRGB())
-			else
-				self.Name:SetTextColor(self.colors.highlight:GetRGB())
-			end
-		else
-			self.Name:SetTextColor(self.colors.highlight:GetRGB())
-		end
-
-		self:UpdateScale()
-		self:UpdateClassification(event, unit)
-		self:UpdateTargetHighlight(event, unit)
+		self:UpdateClassification(event, unit, ...)
+		self:UpdateHealthColor(event, unit, ...)
+		self:UpdateNameColor(event, unit, ...)
+		self:UpdateTargetHighlight(event, unit, ...)
 	end,
 
 	-- When a frame is shown or when its unit changed.
 	-- func: UpdateAllElements
-	PostUpdate = function(self, event, unit)
+	PostUpdate = function(self, event, unit, ...)
 		-- Too spammy here? Will fire for ALL nameplates, on every nameplate update. 
 		-- Make a single nameplate version? Still have to do all the checks.
 		UpdateAllActiveTargets(event) 
@@ -513,7 +556,7 @@ local style = function(self, unit)
 	health.colorHealth = true
 	health.colorTapping = true
 	health.colorThreat = true
-	health.colorClass = false -- true
+	health.colorClass = true
 	health.colorClassPet = false -- true
 	health.colorHappiness = true
 	health.colorReaction = true
@@ -826,8 +869,6 @@ NamePlates.OnEvent = function(self, event, ...)
 		or (event == "NAME_PLATE_UNIT_ADDED") 
 		or (event == "NAME_PLATE_UNIT_REMOVED") then
 
-		--do return end -- debugging nameplate/raidframe taint in battleground waiting area. 
-
 		UpdateAllActiveTargets(event)
 
 		for nameplate in next,ActiveNamePlates do
@@ -927,6 +968,19 @@ NamePlates.GetOptions = function(self)
 				end,
 				order = 102,
 			},
+			nameplateShowClassColor = {
+				type = "toggle", width = "full", indented = true,
+				name = L["Use class coloring for Enemy Player Health"],
+				desc = "",
+				disabled = function() return InCombatLockdown() end,
+				hidden = function() return not self.db.profile.enabled or not toboolean(GetCVar("nameplateShowEnemies")) end,
+				get = function(info) return toboolean(GetCVar("nameplateShowClassColor")) end,
+				set = function(info, val)
+					if (InCombatLockdown()) then return end
+					SetCVar("nameplateShowClassColor", val and "1" or "0") -- -- Whether enemy nameplates are class colored. (Default 1)
+				end,
+				order = 110,
+			},
 			nameplateShowFriendlyPlayers = {
 				type = "toggle", width = "full",
 				name = L["Show Friendly Player Nameplates"],
@@ -955,7 +1009,7 @@ NamePlates.GetOptions = function(self)
 			},
 			nameplateUseClassColorForFriendlyPlayerUnitNames = {
 				type = "toggle", width = "full", indented = true,
-				name = L["Use class coloring for friendly Player Names"],
+				name = L["Use class coloring for Friendly Player Names"],
 				desc = "",
 				disabled = function() return InCombatLockdown() end,
 				hidden = function() return not self.db.profile.enabled or not toboolean(GetCVar("nameplateShowFriendlyPlayers")) or not toboolean(GetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits")) end,
@@ -1017,6 +1071,19 @@ NamePlates.GetOptions = function(self)
 					SetCVar("nameplateShowFriendlyPlayerTotems", val and "1" or "0") -- Whether friendly player totem nameplates are shown.  (Default 0)
 				end,
 				order = 214,
+			},
+			nameplateShowFriendlyClassColor = {
+				type = "toggle", width = "full", indented = true,
+				name = L["Use class coloring for Friendly Player Health"],
+				desc = "",
+				disabled = function() return InCombatLockdown() end,
+				hidden = function() return not self.db.profile.enabled or not toboolean(GetCVar("nameplateShowFriendlyPlayers")) or toboolean(GetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits")) end,
+				get = function(info) return toboolean(GetCVar("nameplateShowFriendlyClassColor")) end,
+				set = function(info, val)
+					if (InCombatLockdown()) then return end
+					SetCVar("nameplateShowFriendlyClassColor", val and "1" or "0") -- -- Whether enemy nameplates are class colored. (Default 1)
+				end,
+				order = 210,
 			},
 			nameplateShowFriendlyNpcs = {
 				type = "toggle", width = "full", 
@@ -1329,7 +1396,7 @@ NamePlates.OnEnable = function(self)
 	oUF:Factory(function(self) 
 		self:SetActiveStyle("AzeriteNamePlates")
 
-		local nameplates = self:SpawnNamePlates("AzeriteNamePlate")
+		local nameplates = self:SpawnNamePlates(addonName)
 		nameplates:SetSize(90,32)
 		nameplates:SetAddedCallback(NamePlate.OnShow)
 		nameplates:SetRemovedCallback(NamePlate.OnHide)

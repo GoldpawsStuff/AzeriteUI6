@@ -157,9 +157,9 @@ HideBlizzardActionBars.HideBlizzard = function(self)
 	self:BattleCamelotGamepadTaint()
 end
 
-	-- Attempting to fight a weird, gamepad related taint in Forever, 
-	-- which occurs even when gamepad hasn't been enabled at all.
-	-- It specifically happens after leveling up.
+-- Attempting to fight a weird, gamepad related taint in Forever,
+-- which occurs even when gamepad hasn't been enabled at all.
+-- It specifically happens after leveling up.
 HideBlizzardActionBars.BattleCamelotGamepadTaint = function(self)
 	if (ns.WoWCamelot) then
 		--local function ProtectGamepadClassButtons()

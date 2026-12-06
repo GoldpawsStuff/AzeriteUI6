@@ -251,7 +251,7 @@ end
 
 -- Note that we still need to replace this method because of our  
 -- slightly adjusted threat coloring which is incompatible with secret values.
--- *don't tap color friendlies!
+-- *code formatting matching oUF, since we took their original method
 ns.Health_UpdateColor = function(self, event, unit)
 	if(not unit or self.__unit ~= unit) then return end
 	local element = self.Health
@@ -259,9 +259,9 @@ ns.Health_UpdateColor = function(self, event, unit)
 	local color
 	if(element.colorDisconnected and not UnitIsConnected(unit)) then
 		color = self.colors.disconnected
-	elseif(element.colorTapping and not UnitPlayerControlled(unit) and UnitIsTapDenied(unit)) then
+	-- We added UnitCanAttack here, as it makes no sense to color unattackable units as tap denied.
+	elseif(element.colorTapping and not UnitPlayerControlled(unit) and UnitCanAttack('player', unit) and UnitIsTapDenied(unit)) then
 		color = self.colors.tapped
-	--elseif(element.colorThreat and not UnitPlayerControlled(unit) and not issecretvalue(UnitThreatSituation('player', unit)) and UnitThreatSituation('player', unit)) then
 	elseif(element.colorThreat and not UnitPlayerControlled(unit) and not issecretvalue(UnitThreatSituation('player', unit)) and UnitThreatSituation('player', unit)) then
 		color = self.colors.reaction[4 - UnitThreatSituation('player', unit)] -- prettier, but not secret
 	elseif(element.colorClass and (UnitIsPlayer(unit) or UnitInPartyIsAI(unit)))
