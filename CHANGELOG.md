@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [Unreleased][1.0.56-Alpha] 2026-12-06
+## [1.0.56-Release][1.0.56-Alpha] 2026-12-06
 ### Added
 - Added basic Boss unit frames. 
 - Added the ability to class color Player Nameplates, as well as the options menu entries for this with separate options for Friendly and Enemy Player Nameplates.
