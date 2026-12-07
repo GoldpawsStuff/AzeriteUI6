@@ -152,7 +152,7 @@ ns.AuraButton_GetInitializer = function(width, height, countSize, timeSize, allo
 		count:SetFontObject(GetFont(countSize,true))
 		count:SetTextColor(oUF.colors.offwhite:GetRGB())
 		count:ClearAllPoints()
-		count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 3)
+		count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 5, -2)
 		button.Count = count
 
 		local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
@@ -174,6 +174,7 @@ ns.AuraButton_GetInitializer = function(width, height, countSize, timeSize, allo
 
 		button:SetSize(width, height)
 		button:SetIcon(icon)
+		button:SetApplicationCount(count)
 		button:SetDurationCooldown(cooldown)
 		button:SetDurationText(time, { textFormatter = ns:GetCountdownFormatter() })
 

@@ -52,9 +52,9 @@ end
 
 local Auras_AddGroup = function(element, filter, data)
 	if (string.find(filter, "HARM")) then
-		data.initializeFrame = ns.AuraButton_GetInitializer(36, 36, 12, 14, false, true, false, "ANCHOR_BOTTOMLEFT", 0, -4)
+		data.initializeFrame = ns.AuraButton_GetInitializer(36, 36, 14, 14, false, true, false, "ANCHOR_BOTTOMLEFT", 0, -4)
 	else
-		data.initializeFrame = ns.AuraButton_GetInitializer(36, 36, 12, 14, true, false, false, "ANCHOR_BOTTOMLEFT", 0, -4)
+		data.initializeFrame = ns.AuraButton_GetInitializer(36, 36, 14, 14, true, false, false, "ANCHOR_BOTTOMLEFT", 0, -4)
 	end
 	return element:AddGroup(filter, data)
 end

@@ -4,12 +4,15 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [1.0.57-Release] 2026-12-07 
+## [1.0.58-Release] 2026-12-07 
 ### Added
 - Added a lot of Minimap buttons from various addons to our hover/hide functionality. 
 
 ### Changed
 - We will now longer attempt to hide or control Minimap buttons added by other addons when a known Minimap button manager is installed and enabled. 
+
+### Fixed
+- The missing stack count on Auras have returned.
 
 ## [1.0.56-Release] 2026-12-06 
 ### Added
