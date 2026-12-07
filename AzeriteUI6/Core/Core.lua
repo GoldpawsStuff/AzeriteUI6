@@ -234,23 +234,76 @@ ns.OpenOptions = function(self)
 	end
 end
 
--- Temporary solution while developing. 
--- *Doesn't actually hide anything, just adds hover visibility.
 ns.HideClutter = function(self)
+	-- Bail out if known button managers are loaded.
+	for _,addon in next,{
+		"Halo",
+		"HidingBar",
+		"Leatrix_Plus",
+		"MBB",
+		"MinimapButtonBag",
+		"MinimapButtonButton",
+		"MinimapButtonHub",
+		"MinimapButtons",
+		"MinimapButtonStash",
+		"MinimapButtonTray",
+		"MinimapOrganizer",
+		"MiniMapp_Store",
+		"PeaversMiniMap",
+		"SexyMap",
+		"TidyButtons"
+	} do
+		if (C_AddOns.GetAddOnEnableState(addon, UnitGUID("player")) == Enum.AddOnEnableState.All) then
+			return true
+		end
+	end
+
+	-- Known non-LDB buttons
 	for element,fadeGroup in next,{
-		["GIL_MinimapButton"] = "GIL_MinimapButton"
+		["AM_MinimapButton"] = "AM_MinimapButton",
+		["AtlasButton"] = "AtlasButton", -- Atlas
+		["BagSync_MinimapButton"] = "BagSync_MinimapButton", -- BagSync (has custom + LDB fallback)
+		["DBMMinimapButton"] = "DBMMinimapButton", -- DBM (older versions; newer use LDB)
+		["DPSMate_MiniMap"] = "DPSMate_MiniMap", -- DPSMate
+		["EnxMiniMapIcon"] = "EnxMiniMapIcon", -- Enchantrix
+		["FishingBuddyMinimapButton"] = "FishingBuddyMinimapButton", -- FishingBuddy
+		["GathererMinimapButton"] = "GathererMinimapButton",
+		["GIL_MinimapButton"] = "GIL_MinimapButton",
+		["HealBot_MMButton"] = "HealBot_MMButton", -- HealBot
+		["LibRockConfig-1.0_MinimapButton"] = "LibRockConfig-1.0_MinimapButton", -- old LibRock
+		["LootLinkMinimapButton"] = "LootLinkMinimapButton", -- LootLink
+		["MonkeyBuddyIconButton"] = "MonkeyBuddyIconButton", -- MonkeyBuddy
+		["Naut_MiniMapIconButton"] = "Naut_MiniMapIconButton", -- Nauticus
+		["OutfitterMinimapButton"] = "OutfitterMinimapButton", -- Outfitter
+		["PremadeFilter_MinimapButton"] = "PremadeFilter_MinimapButton", -- PremadeFilter
+		["RecipeRadarMinimapButton"] = "RecipeRadarMinimapButton", -- RecipeRadar
+		["RecipeRadarMinimapIcon"] = "RecipeRadarMinimapIcon", -- RecipeRadar (sometimes this name)
+		["SASMinimapButton"] = "SASMinimapButton", -- SmartBuff / similar
+		["SmartBuff_MiniMapButton"] = "SmartBuff_MiniMapButton",
+		["STC_HealthstoneButton"] = "STC_HealthstoneButton",
+		["STC_FirestoneButton"] = "STC_FirestoneButton",
+		["STC_ShardButton"] = "STC_ShardButton",
+		["STC_SpellstoneButton"] = "STC_SpellstoneButton",
+		["STC_SoulstoneButton"] = "STC_SoulstoneButton",
+		["TTMinimapButton"] = "TTMinimapButton", -- TomTom / Wow-Pro related
 	} do
 		if (_G[element]) then
 			self:RegisterFrameForFading(_G[element], fadeGroup == true and element or fadeGroup)
 		end
 	end
-	-- Just fade them all out
+
+	-- Grab all the LibDBIcon buttons
 	local lib = LibStub("LibDBIcon-1.0", true)
 	if (lib) then
 		for name,object in next,lib.objects do
 			self:RegisterFrameForFading(object, name)
 		end
 	end
+end
+
+ns.ScheduleClutterHider = function(self)
+	self:HideClutter()
+	self:ScheduleTimer("HideClutter", 1) -- some icons require a little time to be created
 end
 
 -- Toggle movable frame anchors
@@ -453,12 +506,12 @@ ns.RefreshOptions = function(self)
 end
 
 ns.OnEnable = function(self)
-	self:ScheduleTimer("HideClutter", 1) -- some icons require a little time to be created
 
 	self:GenerateOptions() -- generate the options menu
 
 	self:RegisterEvent("PLAYER_REGEN_DISABLED", "RefreshOptions")
     self:RegisterEvent("PLAYER_REGEN_ENABLED", "RefreshOptions")
+	self:RegisterEvent("PLAYER_ENTERING_WORLD", "ScheduleClutterHider")
 end
 
 ns.OnInitialize = function(self)

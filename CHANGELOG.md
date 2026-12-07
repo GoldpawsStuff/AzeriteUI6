@@ -4,10 +4,17 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [1.0.56-Release][1.0.56-Alpha] 2026-12-06
+## [1.0.57-Release] 2026-12-07 
+### Added
+- Added a lot of Minimap buttons from various addons to our hover/hide functionality. 
+
+### Changed
+- We will now longer attempt to hide or control Minimap buttons added by other addons when a known Minimap button manager is installed and enabled. 
+
+## [1.0.56-Release] 2026-12-06 
 ### Added
 - Added basic Boss unit frames. 
-- Added the ability to class color Player Nameplates, as well as the options menu entries for this with separate options for Friendly and Enemy Player Nameplates.
+- Added the ability to class color Player Nameplates, as well as the options menu entries for this with separate options for Friendly and Enemy Player Nameplates. 
 
 ### Changed
 - Slightly shrunk the Retail/Forever Nameplate Raid Target icons, as they were crazy massive. 
@@ -16,18 +23,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 - You'll once again see the tooltips for Quest Objectives when hovering above them on the Minimap. 
 
-## [1.0.55-Release] 2026-12-04
+## [1.0.55-Release] 2026-12-04 
 ### Fixed
 - Opening the Minimap context menu by `Middle Clicking` the mouse will no longer also Ping the Minimap to the great annoyance of group members. 
 
-## [1.0.54-Release] 2026-12-03
+## [1.0.54-Release] 2026-12-03 
 ### Added
 - Officially added Arena Enemy Frames, or Battleground Flag/Orb Carrier Frames as they also function as. They contain very basic functionality, limited six slot aura display, an additional single aura CC display, a castbar, health- and power bars, class icons and player names. They are movable, scalable, and can be disabled in the `/az` options menu under `Arena Enemies` in most Game Flavors, or `Flag Carriers` in Forever and Classic Era. More in-depth settings like enabled elements, position of the auras and so on are coming later.
 
 ### Fixed
 - The floating player debuff display once again has colored borders. 
 
-## [1.0.52-Release] 2026-12-01
+## [1.0.52-Release] 2026-12-01 
 ### Added
 - Added reputation tracking to the Minimap. Replaces XP if both are available.
 
@@ -37,7 +44,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 - Fixed a potential performance issue related to the `GameTooltip`.
 
-## [1.0.49-Release] 2026-11-29
+## [1.0.49-Release] 2026-11-29 
 ### Changed
 - Added a minimal raid frame setup to our EditMode preset and matched its position to the game's defaults. The goal was as small frames as possible, and less horizontally intruding. 
 
