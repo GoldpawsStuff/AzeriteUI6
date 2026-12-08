@@ -4,7 +4,7 @@
 ## Title: Azerite UI
 ## Author: Lars Norberg, Daniel Troko
 ## Notes: Custom UnitFrames
-## Version: 1.0.58-Release
+## Version: 1.0.59-Alpha
 ## OptionalDeps: Ace3, oUF, LibActionButton-1.0, Bartender4, ConsolePort_Bar, Dominos, Clique, SharedMedia
 
 # https://warcraft.wiki.gg/wiki/Addon_Categories
@@ -21,6 +21,7 @@
 ## Category-zhTW: UI重構
 
 ## SavedVariables: AzeriteUI6_DB, AzeriteUI6_Positions_DB
+## PrivateSavedVariables: AzeriteUI6_DB, AzeriteUI6_Positions_DB
 ## LoadSavedVariablesFirst: 1
 ## AllowAddOnTableAccess: 1
 

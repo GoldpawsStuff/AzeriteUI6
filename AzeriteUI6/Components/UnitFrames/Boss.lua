@@ -572,6 +572,7 @@ Boss.UpdateSettings = function(self)
 				frame:Disable()
 			end
 		end
+		return
 	end
 end
 

@@ -952,18 +952,10 @@ Player.UpdateSettings = function(self)
 		if (frame:IsEnabled()) then
 			frame:Disable()
 		end
+		return
 	end
 
-	if (self.db.profile.alwaysUseCrystal) then
-		self.frame:PostUpdate()
-	else
-		self.frame:PostUpdate()
-	end
-
-	if (self.db.profile.useIceCrystal) then
-	else
-	end
-
+	self.frame:PostUpdate()
 end
 
 -- This is called by the addon on full profile changes,

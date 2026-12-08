@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased][1.0.59-Alpha] 2026-12-08 
+- Various
+
 ## [1.0.58-Release] 2026-12-07 
 ### Added
 - Added a lot of Minimap buttons from various addons to our hover/hide functionality. 

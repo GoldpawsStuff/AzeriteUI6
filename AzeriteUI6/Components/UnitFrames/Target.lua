@@ -1076,6 +1076,7 @@ Target.UpdateSettings = function(self)
 		if (frame:IsEnabled()) then
 			frame:Disable()
 		end
+		return
 	end
 end
 
