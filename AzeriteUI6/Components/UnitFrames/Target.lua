@@ -699,6 +699,7 @@ local style = function(self, unit)
 	health.colorThreat = true
 	health.colorClass = true
 	health.colorReaction = true
+	health.frequentUpdates = true
 
 	-- This does not work with our reversed bars yet. 
 	--health.smoothing = Enum.StatusBarInterpolation.ExponentialEaseOut -- Make the bar move smoothly 
@@ -782,11 +783,8 @@ local style = function(self, unit)
 
 	-- Power Crystal
 	--------------------------------------------
-	-- *why did I create so many frames and layers here? 
-
 	local power = CreateFrame("StatusBar", nil, self)
 	power:SetFrameLevel(self:GetFrameLevel() + 5)
-	--power:GetStatusBarTexture():SetDrawLayer("BACKGROUND", -6)
 	power:SetPoint("TOPRIGHT", 8, -58)
 	power:SetSize(80, 80)
 	power:SetOrientation("VERTICAL")

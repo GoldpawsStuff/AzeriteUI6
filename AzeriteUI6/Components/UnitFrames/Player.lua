@@ -514,6 +514,7 @@ local style = function(self, unit)
 	health.colorClass = false
 	health.colorReaction = false
 	health.colorHealth = false
+	health.frequentUpdates = true
 
 	-- Make the bar move smoothly 
 	-- *Note that this fails for reversed bars
