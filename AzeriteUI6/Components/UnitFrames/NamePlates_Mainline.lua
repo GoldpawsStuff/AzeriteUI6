@@ -101,7 +101,7 @@ local gameSettings = {
 
 	-- Coloring
 	nameplateShowClassColor = 1, 							-- Used to display the class color in enemy nameplate health bars (Default 1)
-	nameplateShowFriendlyClassColor = 1, 					-- Used to display the class color in friendly nameplate health bars (Default 1)
+	nameplateShowFriendlyClassColor = 0, 					-- Used to display the class color in friendly nameplate health bars (Default 1)
 	nameplateShowOnlyNameForFriendlyPlayerUnits = 1, 		-- Used to hide every part of the nameplate but the name for friendly player units. (Default 0)
 	nameplateUseClassColorForFriendlyPlayerUnitNames = 1, 	-- Used to display the class color in friendly player unit nameplate names. (Default 0)
 }
