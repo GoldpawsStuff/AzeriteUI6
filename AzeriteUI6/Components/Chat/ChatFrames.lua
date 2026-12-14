@@ -56,7 +56,8 @@ local GLOBAL_BUTTONS = {
 	"ChatFrameToggleVoiceDeafenButton",
 	"ChatFrameToggleVoiceMuteButton",
 	"ChatMenu",
-	"FriendsMicroButton"
+	"FriendsMicroButton",
+	"GeneralDockManagerOverflowButton"
 }
 
 -- ChatFrame Texture Suffixes
