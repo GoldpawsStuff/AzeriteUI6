@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.0.60-Release] 2026-12-17
+### Fixed
+- Fixed an issue where the Player Buffs & Debuffs only halfway was integrated into the Explorer Mode, and toggling them required a reload.
+
 ## [1.0.59-Release] 2026-12-14 
 - Update libraries.
 

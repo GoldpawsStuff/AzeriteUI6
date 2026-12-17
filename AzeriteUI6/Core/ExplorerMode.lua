@@ -194,7 +194,7 @@ ExplorerMode.GetOptions = function(self)
 				disabled = function() return InCombatLockdown() end,
 				hidden = function() 
 					local auras = ns:GetModule("PlayerAuras", true)
-					return not auras.db.profile.enabled 
+					return not self.db.profile.enabled or not auras or not auras.db.profile.enabled
 				end,
 				get = function(info) 
 					local auras = ns:GetModule("PlayerAuras", true)
@@ -786,6 +786,13 @@ ExplorerMode.UpdateSettings = function(self)
 				LFF:UnregisterFrameForFading(focusFrame)
 			end
 		end
+	end
+
+	-- Floating Buffs & Debuffs
+	--------------------------------------------
+	local PlayerAuras = ns:GetModule("PlayerAuras", true)
+	if (PlayerAuras) then
+		PlayerAuras:UpdatePlayerAuraFading()
 	end
 
 	-- Chat Windows
