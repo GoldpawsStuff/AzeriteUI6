@@ -254,12 +254,12 @@ local ClassPower_CreatePoint = function(element, index)
 	return point
 end
 
-local ClassPower_PostUpdateColor = function(element, r, g, b)
-	--for i = 1, #element do
-	--	local point = element[i]
-	--	point:SetStatusBarColor(r, g, b) -- needed?
-	--end
-end
+--local ClassPower_PostUpdateColor = function(element, r, g, b)
+--	for i = 1, #element do
+--		local point = element[i]
+--		point:SetStatusBarColor(r, g, b) -- needed?
+--	end
+--end
 
 -- Update classpower layout and textures.
 -- *also used for one-time setup of stagger and runes.
@@ -293,18 +293,26 @@ local ClassPower_PostUpdate = function(element, cur, max, hasMaxChanged, powerTy
 		element:Show()
 	end
 
+	local hasAlpha
 	for i = 1, #element do
 		local point = element[i]
 		if (point:IsShown()) then
 			local value = point:GetValue()
 			local _, pmax = point:GetMinMaxValues()
+
 			if (element.inCombat) then
 				point:SetAlpha((cur == max) and 1 or (value < pmax) and .5 or 1)
 			else
 				point:SetAlpha((cur == max) and 0 or (value < pmax) and .5 or 1)
 			end
+
+			if (value > 0) then
+				hasAlpha = true
+			end
 		end
 	end
+
+	element:SetAlpha(hasAlpha and 1 or 0)
 
 	if (style ~= element.style) then
 		local layout = layouts[style]
@@ -451,7 +459,7 @@ local style = function(self, unit)
 
 	self.ClassPower = classpower
 	self.ClassPower.PostUpdate = ClassPower_PostUpdate
-	self.ClassPower.PostUpdateColor = ClassPower_PostUpdateColor
+	--self.ClassPower.PostUpdateColor = ClassPower_PostUpdateColor
 
 	-- Monk Stagger
 	--------------------------------------------

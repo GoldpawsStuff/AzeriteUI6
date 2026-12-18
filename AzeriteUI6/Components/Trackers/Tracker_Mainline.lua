@@ -82,8 +82,6 @@ Trackers.OnEnable = function(self)
 		self:ScheduleTimer("UpdateSettings", 5)
 	end
 
-	--self:UpdateSettings()
-
 	ns.RegisterCallback(self, "ExplorerModeEnabled", "UpdateObjectiveTrackerFading")
 	ns.RegisterCallback(self, "ExplorerModeDisabled", "UpdateObjectiveTrackerFading")
 end
