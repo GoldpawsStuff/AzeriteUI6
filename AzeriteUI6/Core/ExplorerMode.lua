@@ -792,6 +792,7 @@ ExplorerMode.UpdateSettings = function(self)
 	--------------------------------------------
 	local PlayerAuras = ns:GetModule("PlayerAuras", true)
 	if (PlayerAuras) then
+		-- ignore forced states, as that will make the auras pop in each time you cancel your target.
 		PlayerAuras:UpdatePlayerAuraFading()
 	end
 

@@ -158,8 +158,14 @@ PlayerAuras.GetFrame = function(self)
 	return self.BuffAnchor, self.DebuffAnchor
 end
 
-PlayerAuras.UpdatePlayerAuraFading = function(self)
+PlayerAuras.UpdatePlayerAuraFading = function(self, forced)
 	if (not self.BuffAnchor) then return end
+
+	if (forced) then
+		self:UnregisterFrameForFading(self.BuffAnchor)
+		self:UnregisterFrameForFading(self.DebuffAnchor)
+		return
+	end
 
 	local ExplorerMode = ns:GetModule("ExplorerMode", true)
 	if (ExplorerMode) then
@@ -295,4 +301,6 @@ PlayerAuras.OnEnable = function(self)
 		PlayerAuras:UpdateVisibilityDriver()
 		PlayerAuras:UpdatePlayerAuraFading()
 	end)
+
+	self:RegisterEvent("PLAYER_ENTERING_WORLD","UpdatePlayerAuraFading")
 end
