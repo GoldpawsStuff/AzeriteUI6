@@ -327,6 +327,60 @@ local Mana_UpdateVisibility = function(self, event, unit)
 	end
 end
 
+-- Partly sourced from oUF's power element's coloring function
+local Power_UpdateColor = function(self, event, unit)
+	if(self.__unit ~= unit) then return end
+	local element = self.Power
+
+	local powerType = UnitPowerType(unit)
+	if (Player.db.profile.useIceCrystal or zeroPowerTypes[powerType]) then
+		element:SetStatusBarColor(1, 1, 1)
+	else
+		local r, g, b, color
+		if(element.colorPower) then
+			if(not color) then
+				local pType, pToken, altR, altG, altB = UnitPowerType(unit)
+
+				color = self.colors.power[pToken]
+
+				if(not color) then
+					if(altR) then
+						r, g, b = altR, altG, altB
+						if(r > 1 or g > 1 or b > 1) then
+							-- BUG: As of 7.0.3, altR, altG, altB may be in 0-1 or 0-255 range.
+							r, g, b = r / 255, g / 255, b / 255
+						end
+					else
+						-- Check for our custom power crystal colors first, then regular power, then fall back to standard mana color.
+						color = pToken and self.colors.power[pToken.."_CRYSTAL"] or self.colors.power[pType] or self.colors.power.MANA
+					end
+				end
+			end
+		end
+
+		-- it's done this way so that only non-standard powers have r, g, b values
+		if(b) then
+			element:SetStatusBarColor(r, g, b)
+		elseif(color) then
+			element:SetStatusBarColor(color:GetRGB())
+		end
+	end
+
+	--[[ Callback: Power:PostUpdateColor(unit, color, altR, altG, altB)
+	Called after the element color has been updated.
+
+	* self  - the Power element
+	* unit  - the unit for which the update has been triggered (string)
+	* color - the used ColorMixin-based object (table?)
+	* altR  - the red component of the used alternative color (number?)[0-1]
+	* altG  - the green component of the used alternative color (number?)[0-1]
+	* altB  - the blue component of the used alternative color (number?)[0-1]
+	--]]
+	if(element.PostUpdateColor) then
+		element:PostUpdateColor(unit, color, r, g, b)
+	end
+end
+
 -- Hide power crystal when mana is the primary resource,
 -- also hide power value on systems that go to zero while out of combat. 
 local Power_UpdateVisibility = function(element, unit, cur, min, max)
@@ -591,7 +645,7 @@ local style = function(self, unit)
 	self.Power.Lights = powerLights
 	self.Power.Value = powerValue
 	self.Power.PostUpdate = Power_UpdateVisibility
-	self.Power.UpdateColor = ns.Power_UpdateColor
+	self.Power.UpdateColor = Power_UpdateColor
 
 	--[[-- 
 	-- ComboPoint systems

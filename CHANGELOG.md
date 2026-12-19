@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 - Fixed an issue where power coloring would sometimes bug out immediately after zoning in or out of instances.
+- Fixed an issue where the BuffFrame would produce an error when logging in or reloading the user interface.
 
 ## [1.0.60-Release] 2026-12-17
 ### Fixed

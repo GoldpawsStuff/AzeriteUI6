@@ -159,6 +159,8 @@ PlayerAuras.GetFrame = function(self)
 end
 
 PlayerAuras.UpdatePlayerAuraFading = function(self)
+	if (not self.BuffAnchor) then return end
+
 	local ExplorerMode = ns:GetModule("ExplorerMode", true)
 	if (ExplorerMode) then
 		if (ExplorerMode.db.profile.enabled and self.db.profile.fadePlayerAuras) then 
