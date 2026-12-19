@@ -59,7 +59,7 @@ local Auras_AddGroup = function(element, filter, data)
 	return element:AddGroup(filter, data)
 end
 
--- Set the index of an aura group.
+--[[--
 local Auras_SetGroupIndex = function(element, groupKey, index)
 	element:SetAuraGroupLayout(groupKey, {
 		layoutIndex = index, -- the only actual change
@@ -70,6 +70,7 @@ local Auras_SetGroupIndex = function(element, groupKey, index)
 		lineSpacing = element.lineSpacing
 	})
 end
+--]]--
 
 -- Update aura filters based on unit alignment and combat state
 local Auras_PostUpdate = function(element, event)
@@ -198,6 +199,145 @@ local Auras_PostUpdate = function(element, event)
 			element:SetAuraGroupEnabled(element.Groups.HarmfulAllWhitelist, false)
 			element:SetAuraGroupEnabled(element.Groups.HarmfulAllDurationless, false)
 		end
+	end
+end
+
+-- TODO: Fix Fear Ward and Battleshout. Long duration auras we MUST see!
+
+-- One copy on the target, whoever applied it. Add every rank that should show.
+local SharedDebuffs = {
+	-- Faerie Fire
+	[770] = true, -- Rank 1
+	[778] = true, -- Rank 2
+	[9749] = true, -- Rank 3
+	[9907] = true, -- Rank 4
+
+	-- Lacerate
+	[1328617] = true, -- Rank 1
+	[1328616] = true, -- Rank 2
+	[414644] = true, -- Rank 3
+	[1235826] = true, -- Rank 4
+	[1235827] = true, -- Rank 5
+
+	-- Sunder Armor
+	[7386] = true, -- Rank 1
+	[7405] = true, -- Rank 2
+	[8380] = true, -- Rank 3
+	[11596] = true, -- Rank 4
+	[11597] = true, -- Rank 5
+
+	-- Thunder Clap
+	[6343] = true, -- Rank 1
+	[8198] = true, -- Rank 2
+	[8204] = true, -- Rank 3
+	[8205] = true, -- Rank 4
+	[11580] = true, -- Rank 5
+	[11581] = true, -- Rank 6
+
+	-- Thunder Clap, Retail
+	[435203] = true, -- No rank
+}
+
+-- Set the index of an aura group.
+local Auras_SetGroupIndex = function(element, group, index, forceNewLine)
+	element:SetAuraGroupLayout(group, {
+		layoutIndex = index,
+		elementSpacing = element.elementSpacing,
+		forceNewLine = forceNewLine and true or false,
+		groupLineSpacing = element.groupLineSpacing,
+		groupSpacing = element.groupSpacing,
+		lineSpacing = element.lineSpacing
+	})
+end
+
+local Auras_Show = function(element, entries)
+	for _, group in next, element.Groups do
+		element:SetAuraGroupEnabled(group, false)
+	end
+
+	for index, entry in ipairs(entries) do
+		element:SetGroupIndex(entry[1], index, entry[2])
+		element:SetAuraGroupEnabled(entry[1], true)
+	end
+end
+
+local Auras_PostUpdate = function(element, event)
+	local unit = element.__owner.__unit
+	if (not unit) then return end
+
+	local inCombat
+	if (event == "PLAYER_REGEN_DISABLED") then
+		inCombat = true
+	elseif (event ~= "PLAYER_REGEN_ENABLED") then
+		inCombat = UnitAffectingCombat(unit)
+	end
+
+	local canAttack = UnitCanAttack("player", unit)
+	local groups = element.Groups
+
+	if (canAttack) then
+		if (inCombat) then
+			-- Other players' own debuffs only on players and pets.
+			-- A hostile NPC keeps mob debuffs, plus the shared-slot list.
+			local showOtherPlayers = GetCVarBool("noBuffDebuffFilterOnTarget")
+				or UnitIsPlayer(unit)
+				or (UnitIsOtherPlayersPet and UnitIsOtherPlayersPet(unit))
+
+			local debuffs = {
+				{ groups.HarmfulPlayer },
+				{ groups.HarmfulShared },
+				{ groups.HarmfulBoss },
+				{ groups.HarmfulAllWhitelist },
+				{ showOtherPlayers and groups.HarmfulOtherPlayers or groups.HarmfulShowAll },
+				{ groups.HarmfulCreature },
+				{ groups.HarmfulAllDurationless },
+			}
+			local buffs = {
+				{ groups.HelpfulPlayer, true },
+				{ groups.HelpfulBoss },
+				{ groups.HelpfulAllWhitelist },
+				{ groups.HelpfulNotPlayer },
+			}
+
+			for index, entry in ipairs(buffs) do
+				debuffs[#debuffs + 1] = entry
+			end
+
+			Auras_Show(element, debuffs)
+		else
+			Auras_Show(element, {
+				{ groups.HarmfulBoss },
+				{ groups.HarmfulAllWhitelist },
+				{ groups.HarmfulPlayer },
+				{ groups.HelpfulBoss },
+				{ groups.HelpfulAllWhitelist },
+				{ groups.HelpfulNotPlayerLong },
+			})
+		end
+	elseif (inCombat) then
+		-- Spell-ID maps do not work for harmful auras on a friendly unit.
+		Auras_Show(element, {
+			{ groups.HelpfulPlayer },
+			{ groups.HelpfulBoss },
+			{ groups.HelpfulAllWhitelist },
+			{ groups.HelpfulPlayerWhitelist },
+			{ groups.HelpfulNotPlayer },
+			{ groups.HarmfulPlayer, true },
+			{ groups.HarmfulBoss },
+			{ groups.HarmfulAllWhitelist },
+			{ groups.HarmfulCreature },
+			{ groups.HarmfulOtherPlayers },
+			{ groups.HarmfulAllDurationless },
+		})
+	else
+		Auras_Show(element, {
+			{ groups.HelpfulBoss },
+			{ groups.HelpfulAllWhitelist },
+			{ groups.HelpfulPlayerWhitelist },
+			{ groups.HelpfulPlayerLong },
+			{ groups.HelpfulNotPlayerLong },
+			{ groups.HarmfulAllNotPlayer },
+		})
 	end
 end
 
@@ -956,6 +1096,7 @@ local style = function(self, unit)
 
 		-- Aura Groups
 		-- *named and referenced for easy enabling/disabling
+		--[[--
 		auras.Groups = {
 
 			-- Out of Combat Buff display
@@ -1007,6 +1148,36 @@ local style = function(self, unit)
 			HarmfulAllNotPlayer = Auras_AddGroup(auras, "HARMFUL|!PLAYER", { layoutIndex = 102, candidateFilters = { maxDuration = 60, excludeSpellIDs = {
 
 			}}})
+		}
+		--]]--
+
+		auras.Groups = {
+			HarmfulBoss = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 1, candidateFilters = { isBossAura = true } }),
+			HarmfulAllWhitelist = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 2, candidateFilters = { includeSpellIDs = {
+			} } }),
+			HarmfulPlayer = Auras_AddGroup(auras, "HARMFUL|PLAYER", { layoutIndex = 10, candidateFilters = { isBossAura = false, maxDuration = 60, excludeSpellIDs = SharedDebuffs } }),
+			HarmfulShared = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 11, candidateFilters = { isBossAura = false, includeSpellIDs = SharedDebuffs } }),
+			HarmfulShowAll = Auras_AddGroup(auras, "HARMFUL|!PLAYER", { layoutIndex = 12, candidateFilters = { isBossAura = false, isFromPlayerOrPlayerPet = true, nameplateShowAll = true, excludeSpellIDs = SharedDebuffs } }),
+			HarmfulCreature = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 13, candidateFilters = { isBossAura = false, isFromPlayerOrPlayerPet = false, maxDuration = 60 } }),
+			HarmfulOtherPlayers = Auras_AddGroup(auras, "HARMFUL|!PLAYER", { layoutIndex = 14, candidateFilters = { isBossAura = false, isFromPlayerOrPlayerPet = true, maxDuration = 60, excludeSpellIDs = SharedDebuffs } }),
+			HarmfulAllNotPlayer = Auras_AddGroup(auras, "HARMFUL|!PLAYER", { layoutIndex = 15, candidateFilters = { maxDuration = 60, excludeSpellIDs = {
+			} } }),
+			HarmfulAllDurationless = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 16, candidateFilters = { maxDuration = 0, excludeSpellIDs = {
+			} } }),
+
+			HelpfulBoss = Auras_AddGroup(auras, "HELPFUL", { layoutIndex = 20, candidateFilters = { isBossAura = true } }),
+			HelpfulAllWhitelist = Auras_AddGroup(auras, "HELPFUL", { layoutIndex = 21, candidateFilters = { includeSpellIDs = {
+			} } }),
+			HelpfulPlayerWhitelist = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 22, candidateFilters = { includeSpellIDs = {
+			} } }),
+			HelpfulPlayer = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 23, candidateFilters = { isBossAura = false, maxDuration = 60, excludeSpellIDs = {
+			} } }),
+			HelpfulPlayerLong = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 24, candidateFilters = { maxDuration = 3600, excludeSpellIDs = {
+			} } }),
+			HelpfulNotPlayer = Auras_AddGroup(auras, "HELPFUL|!PLAYER", { layoutIndex = 25, candidateFilters = { isBossAura = false, maxDuration = 60, excludeSpellIDs = {
+			} } }),
+			HelpfulNotPlayerLong = Auras_AddGroup(auras, "HELPFUL|!PLAYER", { layoutIndex = 26, candidateFilters = { maxDuration = 3600, excludeSpellIDs = {
+			} } }),
 		}
 
 		self.Auras = auras

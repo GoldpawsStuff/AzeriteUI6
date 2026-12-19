@@ -241,6 +241,41 @@ oUF.colors.power.PAIN_CRYSTAL = oUF:CreateColor(156, 116, 255)
 oUF.colors.power.RAGE_CRYSTAL = oUF:CreateColor(156, 116, 255)
 oUF.colors.power.MANA_CRYSTAL = oUF:CreateColor(101, 93, 191)
 
+--[[--
+	PowerType = {
+		Mana = 0,
+		Rage = 1,
+		Focus = 2,
+		Energy = 3,
+		ComboPoints = 4,
+		Runes = 5,
+		RunicPower = 6,
+		SoulShards = 7,
+		LunarPower = 8,
+		HolyPower = 9,
+		Alternate = 10,
+		Maelstrom = 11,
+		Chi = 12,
+		Insanity = 13,
+		BurningEmbers = 14,
+		DemonicFury = 15,
+		ArcaneCharges = 16,
+		Fury = 17,
+		Pain = 18,
+		Essence = 19,
+		RuneBlood = 20,
+		RuneFrost = 21,
+		RuneUnholy = 22,
+		AlternateQuest = 23,
+		AlternateEncounter = 24,
+		AlternateMount = 25,
+		Balance = 26,
+		Happiness = 27,
+		ShadowOrbs = 28,
+		RuneChromatic = 29,
+	}
+--]]--
+
 -- re-assign fallback integer index to named index
 oUF.colors.power[Enum.PowerType.Mana or 0] = oUF.colors.power.MANA
 oUF.colors.power[Enum.PowerType.Rage or 1] = oUF.colors.power.RAGE
