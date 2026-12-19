@@ -1091,93 +1091,68 @@ local style = function(self, unit)
 		auras.groupLineSpacing = 0 -- Spacing between each group row or column 
 		auras.lineSpacing = 4 -- Spacing between each button row or column (number) 
 		auras.maxFrameCount = 8 -- Number of buttons to display. Defaults to an infinite number (number)
-		auras.sortDirection = AuraContainerSortDirection.Reverse
+		auras.sortDirection = AuraContainerSortDirection.Normal -- Reverse
 		auras.sortMethod = AuraContainerSortMethod.ExpirationOnly 
 
 		-- Aura Groups
 		-- *named and referenced for easy enabling/disabling
-		--[[--
 		auras.Groups = {
-
-			-- Out of Combat Buff display
 
 			-- Boss Auras, always top priority
 			HarmfulBoss = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 1, candidateFilters = { isBossAura = true } }),
-			HelpfulBoss = Auras_AddGroup(auras, "HELPFUL", { layoutIndex = 2, candidateFilters = { isBossAura = true } }),
+			HelpfulBoss = Auras_AddGroup(auras, "HELPFUL", { layoutIndex = 20, candidateFilters = { isBossAura = true } }),
 
 			-- Whitelisted buffs from anybody
-			HelpfulAllWhitelist = Auras_AddGroup(auras, "HELPFUL", { layoutIndex = 10, candidateFilters = { includeSpellIDs = { 
+			HelpfulAllWhitelist = Auras_AddGroup(auras, "HELPFUL", { layoutIndex = 21, candidateFilters = { includeSpellIDs = {} }}),
 
-			}}}),
-
-			-- Whitelisted player selfbuffs
-			HelpfulPlayerWhitelist = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 11, candidateFilters = { includeSpellIDs = {
-				-- limited to auras marked NotSecretEnum.SecrecyLevel.NeverSecret
-			}}}),
+			-- Whitelisted player selfbuffs (limited to NotSecretEnum.SecrecyLevel.NeverSecret)
+			HelpfulPlayerWhitelist = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 22, candidateFilters = { includeSpellIDs = {} }}),
 
 			-- Regular player selfbuffs, with spammy stuff blacklisted
-			HelpfulPlayer = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 12, candidateFilters = { maxDuration = 60, excludeSpellIDs = {
-
-			}}}),
+			HelpfulPlayer = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 23, candidateFilters = { isBossAura = false, maxDuration = 60, excludeSpellIDs = {} }}),
 
 			-- Helpful buffs, long duration
-			HelpfulPlayerLong = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 12, candidateFilters = { maxDuration = 3600, excludeSpellIDs = {
-
-			}}}),
+			HelpfulPlayerLong = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 24, candidateFilters = { maxDuration = 3600, excludeSpellIDs = {} }}),
 
 			-- Non-player buffs, with spammy stuff blacklisted
-			HelpfulNotPlayerLong = Auras_AddGroup(auras, "HELPFUL|!PLAYER", { layoutIndex = 14, candidateFilters = { maxDuration = 3600, excludeSpellIDs = {
+			HelpfulNotPlayer = Auras_AddGroup(auras, "HELPFUL|!PLAYER", { layoutIndex = 25, candidateFilters = { isBossAura = false, maxDuration = 60, excludeSpellIDs = {} }}),
 
-			}}}),
+			-- Non-player buffs, with spammy stuff blacklisted
+			HelpfulNotPlayerLong = Auras_AddGroup(auras, "HELPFUL|!PLAYER", { layoutIndex = 26, candidateFilters = { maxDuration = 3600, excludeSpellIDs = {} }}),
 
-			-- Whitelisted harmful auras
-			HarmfulAllWhitelist = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 100, candidateFilters = { includeSpellIDs = {
-				-- limited to auras marked NotSecretEnum.SecrecyLevel.NeverSecret
-			}}}),
+			-- Whitelisted harmful auras (limited to NotSecretEnum.SecrecyLevel.NeverSecret)
+			HarmfulAllWhitelist = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 2, candidateFilters = { includeSpellIDs = {} }}),
 
 			-- No duration harmful auras (lava on the floor, etc)
-			HarmfulAllDurationless = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 101, candidateFilters = { maxDuration = 0, excludeSpellIDs = {
-
-			}}}),
-
-			HarmfulPlayer = Auras_AddGroup(auras, "HARMFUL|PLAYER", { layoutIndex = 12, candidateFilters = { maxDuration = 60, excludeSpellIDs = {
-
-			}}}),
+			HarmfulAllDurationless = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 16, candidateFilters = { maxDuration = 0, excludeSpellIDs = {} }}),
 
 			-- Non-player harmful auras
-			HarmfulAllNotPlayer = Auras_AddGroup(auras, "HARMFUL|!PLAYER", { layoutIndex = 102, candidateFilters = { maxDuration = 60, excludeSpellIDs = {
+			HarmfulAllNotPlayer = Auras_AddGroup(auras, "HARMFUL|!PLAYER", { layoutIndex = 15, candidateFilters = { maxDuration = 60, excludeSpellIDs = {} }}),
 
-			}}})
-		}
-		--]]--
+			HarmfulPlayer = Auras_AddGroup(auras, "HARMFUL|PLAYER", { layoutIndex = 10, candidateFilters = { isBossAura = false, maxDuration = 60, excludeSpellIDs = SharedDebuffs }}),
+			HarmfulShared = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 11, candidateFilters = { isBossAura = false, includeSpellIDs = SharedDebuffs }}),
 
-		auras.Groups = {
-			HarmfulBoss = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 1, candidateFilters = { isBossAura = true } }),
-			HarmfulAllWhitelist = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 2, candidateFilters = { includeSpellIDs = {
-			} } }),
-			HarmfulPlayer = Auras_AddGroup(auras, "HARMFUL|PLAYER", { layoutIndex = 10, candidateFilters = { isBossAura = false, maxDuration = 60, excludeSpellIDs = SharedDebuffs } }),
-			HarmfulShared = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 11, candidateFilters = { isBossAura = false, includeSpellIDs = SharedDebuffs } }),
-			HarmfulShowAll = Auras_AddGroup(auras, "HARMFUL|!PLAYER", { layoutIndex = 12, candidateFilters = { isBossAura = false, isFromPlayerOrPlayerPet = true, nameplateShowAll = true, excludeSpellIDs = SharedDebuffs } }),
-			HarmfulCreature = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 13, candidateFilters = { isBossAura = false, isFromPlayerOrPlayerPet = false, maxDuration = 60 } }),
-			HarmfulOtherPlayers = Auras_AddGroup(auras, "HARMFUL|!PLAYER", { layoutIndex = 14, candidateFilters = { isBossAura = false, isFromPlayerOrPlayerPet = true, maxDuration = 60, excludeSpellIDs = SharedDebuffs } }),
-			HarmfulAllNotPlayer = Auras_AddGroup(auras, "HARMFUL|!PLAYER", { layoutIndex = 15, candidateFilters = { maxDuration = 60, excludeSpellIDs = {
-			} } }),
-			HarmfulAllDurationless = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 16, candidateFilters = { maxDuration = 0, excludeSpellIDs = {
-			} } }),
+			HarmfulShowAll = Auras_AddGroup(auras, "HARMFUL|!PLAYER", { layoutIndex = 12, candidateFilters = {
+				isBossAura = false,
+				isFromPlayerOrPlayerPet = true,
+				nameplateShowAll = true,
+				excludeSpellIDs = SharedDebuffs
+			}}),
 
-			HelpfulBoss = Auras_AddGroup(auras, "HELPFUL", { layoutIndex = 20, candidateFilters = { isBossAura = true } }),
-			HelpfulAllWhitelist = Auras_AddGroup(auras, "HELPFUL", { layoutIndex = 21, candidateFilters = { includeSpellIDs = {
-			} } }),
-			HelpfulPlayerWhitelist = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 22, candidateFilters = { includeSpellIDs = {
-			} } }),
-			HelpfulPlayer = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 23, candidateFilters = { isBossAura = false, maxDuration = 60, excludeSpellIDs = {
-			} } }),
-			HelpfulPlayerLong = Auras_AddGroup(auras, "HELPFUL|PLAYER", { layoutIndex = 24, candidateFilters = { maxDuration = 3600, excludeSpellIDs = {
-			} } }),
-			HelpfulNotPlayer = Auras_AddGroup(auras, "HELPFUL|!PLAYER", { layoutIndex = 25, candidateFilters = { isBossAura = false, maxDuration = 60, excludeSpellIDs = {
-			} } }),
-			HelpfulNotPlayerLong = Auras_AddGroup(auras, "HELPFUL|!PLAYER", { layoutIndex = 26, candidateFilters = { maxDuration = 3600, excludeSpellIDs = {
-			} } }),
+			HarmfulOtherPlayers = Auras_AddGroup(auras, "HARMFUL|!PLAYER", { layoutIndex = 14, candidateFilters = {
+				isBossAura = false,
+				isFromPlayerOrPlayerPet = true,
+				maxDuration = 60,
+				excludeSpellIDs = SharedDebuffs
+			}}),
+
+			HarmfulCreature = Auras_AddGroup(auras, "HARMFUL", { layoutIndex = 13, candidateFilters = {
+				isBossAura = false,
+				isFromPlayerOrPlayerPet = false,
+				maxDuration = 60,
+				excludeSpellIDs = {}
+			}}),
+
 		}
 
 		self.Auras = auras

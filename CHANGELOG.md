@@ -4,10 +4,10 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [1.0.61-Alpha] 2026-12-18
+## [1.0.61-Release] 2026-12-18
 ### Changed
 - Changed how auras are displayed and filtered on the Target unit frame.
-- Class Powers / Combo Points should now be hidden when the Player currently has zero.
+- Combo Points / Class Powers should now be hidden when the Player currently has zero.
 
 ### Fixed
 - Fixed an issue where power coloring would sometimes bug out immediately after zoning in or out of instances.
