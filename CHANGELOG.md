@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [1.0.61-Release] 2026-12-18
 ### Changed
-- Changed how auras are displayed and filtered on the Target unit frame.
+- Changed how auras are displayed and filtered on the Target unit frame. More spammy now, but less stuff missing. Options coming later.
 - Combo Points / Class Powers should now be hidden when the Player currently has zero.
 
 ### Fixed
