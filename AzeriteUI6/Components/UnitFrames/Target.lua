@@ -59,19 +59,6 @@ local Auras_AddGroup = function(element, filter, data)
 	return element:AddGroup(filter, data)
 end
 
---[[--
-local Auras_SetGroupIndex = function(element, groupKey, index)
-	element:SetAuraGroupLayout(groupKey, {
-		layoutIndex = index, -- the only actual change
-		elementSpacing = element.elementSpacing,
-		forceNewLine = element.forceNewLine,
-		groupLineSpacing = element.groupLineSpacing,
-		groupSpacing = element.groupSpacing,
-		lineSpacing = element.lineSpacing
-	})
-end
---]]--
-
 -- Update aura filters based on unit alignment and combat state
 local Auras_PostUpdate = function(element, event)
 	local unit = element.__owner.__unit
@@ -678,7 +665,20 @@ local PvPIndicator_Override = function(self, event, unit)
 	end
 end
 
+-- Kill the ticker checking for ToT
+-- *can we stop it, though? ever? there is no ToT events.
+local TargetIndicator_Stop = function(self)
+	local targetIndicator = self.TargetIndicator
+	if (targetIndicator.Ticker) then
+		targetIndicator.Ticker:Cancel()
+		targetIndicator.Ticker = nil
+	end
+	targetIndicator:Hide()
+end
+
 -- Update target indicator texture.
+-- *Ideally we'd cache this, compare units to throttle the ticker,
+--  but in the World of Secrecy this is no longer doable.
 local TargetIndicator_Update = function(self, event, unit, ...)
 	if (unit and unit ~= self.__unit) then return end
 
@@ -691,45 +691,38 @@ local TargetIndicator_Update = function(self, event, unit, ...)
 	end
 
 	-- get the ToT unit
-	local tot = unit .. "target" 
+	local unitTarget = unit .. "target"
+	local unitHasTarget = UnitExists(unitTarget)
 
 	-- if our target is hostile
-	if (UnitExists(tot) and UnitCanAttack("player", unit)) then
+	if (unitHasTarget and UnitCanAttack("player", unit)) then
 
 		-- if our hostile target is targeting us
-		if (UnitIsUnit(tot, "player")) then
+		if (UnitIsUnit(unitTarget, "player")) then
 			element:SetTexture(element.enemyTexture)
 
 		-- if our hostile target is targeting our pet 
-		elseif (UnitIsUnit(tot, "pet")) then
+		elseif (UnitIsUnit(unitTarget, "pet")) then
 			element:SetTexture(element.petTexture)
 		else
 			return element:Hide()
 		end
 
 	-- if our target is friendly and targeting us
-	elseif (UnitIsUnit(tot, "player")) then
+	elseif (UnitIsUnit(unitTarget, "player")) then
 		element:SetTexture(element.friendTexture)
 	else
 		return element:Hide()
 	end
 
-	element:Show()
+	-- Isn't this always true?
+	element:SetShown(unitHasTarget)
 end
 
 local TargetIndicator_Start = function(self)
 	local targetIndicator = self.TargetIndicator
 	if (not targetIndicator.Ticker) then
-		targetIndicator.Ticker = C_Timer.NewTicker(.1, function() TargetIndicator_Update(self) end)
-	end
-end
-
-local TargetIndicator_Stop = function(self)
-	local targetIndicator = self.TargetIndicator
-	if (targetIndicator.Ticker) then
-		targetIndicator.Ticker:Cancel()
-		targetIndicator.Ticker = nil
-		targetIndicator:Hide()
+		targetIndicator.Ticker = C_Timer.NewTicker(1/30, function() TargetIndicator_Update(self) end)
 	end
 end
 

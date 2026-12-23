@@ -4,9 +4,16 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.0.62-Release] 2026-12-23
+### Added
+- Added a calendar keybind to the `Interface Panel` section of the game's keybind interface.
+
+### Changed
+- Tweaked the update rate of the red/green/blue eye on the Target Unit Frame indicating what your Target is targeting. 
+
 ## [1.0.61-Release] 2026-12-18
 ### Changed
-- Changed how auras are displayed and filtered on the Target unit frame. More spammy now, but less stuff missing. Options coming later.
+- Changed how auras are displayed and filtered on the Target Unit Frame. More spammy now, but less stuff missing. Options coming later.
 - Combo Points / Class Powers should now be hidden when the Player currently has zero.
 
 ### Fixed

@@ -9,10 +9,11 @@
 	<Script file="API\Tables.lua"/>
 	<Script file="API\Time.lua"/>
 
+	<Script file="Bindings.lua"/>
 	<Script file="Core.lua"/>
 	<Script file="EditMode.lua"/>
 	<Script file="ExplorerMode.lua"/>
 	<Script file="SharedMedia.lua"/>
 	<Script file="Widgets.lua"/>
-	
+
 </Ui>

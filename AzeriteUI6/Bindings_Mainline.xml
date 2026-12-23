@@ -1,0 +1,17 @@
+<Bindings>
+	<Binding name="AZERITEUI6_TOGGLE_CALENDAR" category="BINDING_HEADER_INTERFACE">
+		if Kiosk.IsEnabled() then
+			return;
+		end
+		local inGameCalendarDisabled = C_GameRules.IsGameRuleActive(Enum.GameRule.IngameCalendarDisabled);
+		if inGameCalendarDisabled then
+			return;
+		end
+		if ( not C_AddOns.IsAddOnLoaded("Blizzard_Calendar") ) then
+			Calendar_LoadUI();
+		end
+		if ( Calendar_Toggle ) then
+			Calendar_Toggle();
+		end
+	</Binding>
+</Bindings>
