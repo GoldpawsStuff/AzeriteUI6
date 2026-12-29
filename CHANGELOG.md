@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. Be aware th
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.0.63-Release] 2026-12-29
+### Fixed
+- Added the missing `Bindings.lua` file that accidentally had been ignored by Git locally and thus never uploaded. 
+
 ## [1.0.62-Release] 2026-12-23
 ### Added
 - Added a calendar keybind to the `Interface Panel` section of the game's keybind interface.

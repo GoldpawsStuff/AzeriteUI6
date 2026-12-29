@@ -134,7 +134,12 @@ VehicleExit.OnEnable = function(self)
 	container:SetSize(32,32)
 	container:SetFrameStrata("MEDIUM")
 	container:SetFrameLevel(100)
-	container:SetPoint("BOTTOMRIGHT", -220, 200)
+
+	if (ns.WoWMainline) then
+		container:SetPoint("BOTTOMRIGHT", -200, 190) -- mainline
+	else
+		container:SetPoint("BOTTOMRIGHT", -220, 200) -- forever, must test others
+	end
 
 	local secure = CreateFrame("Button", "$parentSecureButton", container, "SecureActionButtonTemplate")
 	secure:SetAllPoints(container)
